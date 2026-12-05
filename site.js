@@ -33,3 +33,22 @@
     document.getElementById('stay').onclick = () => { clearInterval(id); b.hidden = true; };
   }
 })();
+
+/* Hero word: tap a letter of اقرأ to see how it sounds */
+(function () {
+  const letters = document.querySelectorAll('.word-ar .l');
+  const card = document.getElementById('word-hint');
+  if (!letters.length || !card) return;
+  let active = 0;
+  function show(n) {
+    active = n;
+    letters.forEach(l => l.classList.toggle('on', l.dataset.l === String(n)));
+    const d = window.IQRAA_DICT || {};
+    if (n && d['l' + n]) card.textContent = d['l' + n];
+  }
+  letters.forEach(l => {
+    l.addEventListener('click', () => show(Number(l.dataset.l)));
+    l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(Number(l.dataset.l)); } });
+  });
+  document.addEventListener('iqraa-lang', () => { if (active) show(active); });
+})();

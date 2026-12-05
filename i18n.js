@@ -181,9 +181,46 @@ Object.assign(translations.es, {openPlaylist:"Abrir en YouTube"});
 Object.assign(translations.tr, {openPlaylist:"YouTube’da aç"});
 Object.assign(translations.zh, {openPlaylist:"在 YouTube 打开"});
 Object.assign(translations.id, {openPlaylist:"Buka di YouTube"});
+Object.assign(translations.en, {navLessons:"Lessons", navTeacher:"Teacher", navPrices:"Prices", navVideos:"Free lessons", navTrial:"Free trial", heroWA:"Ask on WhatsApp",
+ wordMeaning:"“Read” — the first word revealed of the Quran.", wordHint:"Tap a letter to hear how it sounds.",
+ l1:"Alif — at the start of iqra’ it gives the opening “i” sound.", l2:"Qāf — a deep “q” from the back of the throat. Not a “k”!", l3:"Rā’ — a rolled “r”. With fatḥa it sounds full and heavy.", l4:"Hamza — a short catch in the throat that ends the word: iqra’.",
+ fact1:"Free 30-minute trial", fact2:"From $6 per lesson", fact3:"Live on Zoom", fact4:"Children welcome", teacherCTA:"Watch a free lesson", perLesson:"per lesson", perStudentNote:"Group prices are per student.", priceTrialCTA:"Start with a free trial"});
+Object.assign(translations.ar, {navLessons:"الدروس", navTeacher:"المعلّم", navPrices:"الأسعار", navVideos:"دروس مجانية", navTrial:"حصة مجانية", heroWA:"اسأل على واتساب",
+ wordMeaning:"«اقرأ» أول كلمة نزلت من القرآن.", wordHint:"اضغط على أي حرف لتعرف كيف يُنطق.",
+ l1:"الألف — في أول «اقرأ» تُنطق بصوت الكسرة «إِ».", l2:"القاف — صوت عميق من أقصى الحلق، وليست كافًا!", l3:"الراء — صوت مكرَّر، ومع الفتحة يُنطق مفخَّمًا.", l4:"الهمزة — وقفة قصيرة في الحلق تُختم بها الكلمة.",
+ fact1:"حصة تجريبية مجانية 30 دقيقة", fact2:"من 6 دولارات للحصة", fact3:"مباشر على Zoom", fact4:"نرحّب بالأطفال", teacherCTA:"شاهد درسًا مجانيًا", perLesson:"للحصة", perStudentNote:"أسعار المجموعات لكل طالب.", priceTrialCTA:"ابدأ بحصة مجانية"});
+Object.assign(translations.fr, {navLessons:"Cours", navTeacher:"Professeur", navPrices:"Tarifs", navVideos:"Cours gratuits", navTrial:"Essai gratuit", heroWA:"Écrire sur WhatsApp",
+ wordMeaning:"« Lis » — le premier mot révélé du Coran.", wordHint:"Touchez une lettre pour découvrir sa prononciation.",
+ l1:"Alif — au début de iqra’, elle donne le son « i ».", l2:"Qāf — un « q » profond, au fond de la gorge. Ce n’est pas un « k » !", l3:"Rā’ — un « r » roulé. Avec la fatḥa, il sonne plein et épais.", l4:"Hamza — un petit arrêt dans la gorge qui termine le mot : iqra’.",
+ fact1:"Essai gratuit de 30 minutes", fact2:"À partir de 6 $ le cours", fact3:"En direct sur Zoom", fact4:"Enfants bienvenus", teacherCTA:"Voir un cours gratuit", perLesson:"par cours", perStudentNote:"Les prix de groupe sont par élève.", priceTrialCTA:"Commencer par un essai gratuit"});
+Object.assign(translations.de, {navLessons:"Unterricht", navTeacher:"Lehrer", navPrices:"Preise", navVideos:"Gratis-Lektionen", navTrial:"Gratis-Probestunde", heroWA:"Per WhatsApp fragen",
+ wordMeaning:"„Lies!“ — das erste offenbarte Wort des Korans.", wordHint:"Tippe auf einen Buchstaben, um seine Aussprache zu sehen.",
+ l1:"Alif — am Anfang von iqra’ klingt es wie „i“.", l2:"Qāf — ein tiefes „q“ hinten im Rachen. Kein „k“!", l3:"Rā’ — ein gerolltes „r“. Mit Fatḥa klingt es voll und schwer.", l4:"Hamza — ein kurzer Stopp im Hals, der das Wort beendet: iqra’.",
+ fact1:"Kostenlose 30-Minuten-Probestunde", fact2:"Ab 6 $ pro Stunde", fact3:"Live über Zoom", fact4:"Kinder willkommen", teacherCTA:"Gratis-Lektion ansehen", perLesson:"pro Stunde", perStudentNote:"Gruppenpreise gelten pro Person.", priceTrialCTA:"Mit einer Gratis-Probestunde starten"});
+Object.assign(translations.ru, {navLessons:"Уроки", navTeacher:"Преподаватель", navPrices:"Цены", navVideos:"Бесплатные уроки", navTrial:"Бесплатный урок", heroWA:"Написать в WhatsApp",
+ wordMeaning:"«Читай» — первое ниспосланное слово Корана.", wordHint:"Нажмите на букву, чтобы узнать, как она звучит.",
+ l1:"Алиф — в начале слова iqra’ даёт звук «и».", l2:"Каф — глубокий «к» из глубины горла. Это не обычный «к»!", l3:"Ра — раскатистый «р». С фатхой звучит твёрдо и полно.", l4:"Хамза — короткая остановка в горле в конце слова: iqra’.",
+ fact1:"Бесплатный пробный урок 30 минут", fact2:"От 6 $ за урок", fact3:"Онлайн в Zoom", fact4:"Дети тоже могут учиться", teacherCTA:"Смотреть бесплатный урок", perLesson:"за урок", perStudentNote:"Цены для групп указаны за одного ученика.", priceTrialCTA:"Начать с бесплатного урока"});
+Object.assign(translations.es, {navLessons:"Clases", navTeacher:"Profesor", navPrices:"Precios", navVideos:"Clases gratis", navTrial:"Prueba gratis", heroWA:"Preguntar por WhatsApp",
+ wordMeaning:"«Lee»: la primera palabra revelada del Corán.", wordHint:"Toca una letra para saber cómo suena.",
+ l1:"Alif: al inicio de iqra’ da el sonido «i».", l2:"Qāf: una «q» profunda desde el fondo de la garganta. ¡No es una «k»!", l3:"Rā’: una «r» vibrante. Con fatḥa suena llena y fuerte.", l4:"Hamza: una breve pausa en la garganta que cierra la palabra: iqra’.",
+ fact1:"Clase de prueba gratis de 30 minutos", fact2:"Desde 6 $ por clase", fact3:"En vivo por Zoom", fact4:"Niños bienvenidos", teacherCTA:"Ver una clase gratis", perLesson:"por clase", perStudentNote:"Los precios de grupo son por alumno.", priceTrialCTA:"Empieza con una clase gratis"});
+Object.assign(translations.tr, {navLessons:"Dersler", navTeacher:"Öğretmen", navPrices:"Fiyatlar", navVideos:"Ücretsiz dersler", navTrial:"Ücretsiz deneme", heroWA:"WhatsApp’tan sor",
+ wordMeaning:"“Oku” — Kur’an’ın inen ilk kelimesi.", wordHint:"Nasıl okunduğunu görmek için bir harfe dokunun.",
+ l1:"Elif — iqra’ kelimesinin başında “i” sesi verir.", l2:"Kāf (ق) — boğazın derininden gelen kalın bir “k”. Normal “k” değil!", l3:"Rā — titrek bir “r”. Üstün ile kalın okunur.", l4:"Hemze — kelimeyi bitiren kısa bir boğaz durağı: iqra’.",
+ fact1:"30 dakikalık ücretsiz deneme", fact2:"Ders başına 6 $’dan başlayan", fact3:"Zoom’da canlı", fact4:"Çocuklar da katılabilir", teacherCTA:"Ücretsiz bir ders izle", perLesson:"ders başına", perStudentNote:"Grup fiyatları öğrenci başınadır.", priceTrialCTA:"Ücretsiz denemeyle başla"});
+Object.assign(translations.zh, {navLessons:"课程", navTeacher:"老师", navPrices:"价格", navVideos:"免费课程", navTrial:"免费试听", heroWA:"WhatsApp 咨询",
+ wordMeaning:"“你读吧”——《古兰经》降示的第一个词。", wordHint:"点击字母，了解它的发音。",
+ l1:"Alif（艾利夫）——在 iqra’ 开头发 “i” 的音。", l2:"Qāf（嘎弗）——从喉咙深处发出的 “q”，不是 “k”！", l3:"Rā’（拉）——颤音 “r”，带开口符时发音饱满厚重。", l4:"Hamza（海木宰）——喉部的短暂停顿，结束这个词：iqra’。",
+ fact1:"30 分钟免费试听", fact2:"每节课 6 美元起", fact3:"Zoom 在线直播", fact4:"欢迎儿童参加", teacherCTA:"观看免费课程", perLesson:"每节课", perStudentNote:"小组价格按每位学生计算。", priceTrialCTA:"从免费试听开始"});
+Object.assign(translations.id, {navLessons:"Pelajaran", navTeacher:"Guru", navPrices:"Harga", navVideos:"Pelajaran gratis", navTrial:"Kelas gratis", heroWA:"Tanya lewat WhatsApp",
+ wordMeaning:"“Bacalah” — kata pertama Al-Qur’an yang diturunkan.", wordHint:"Ketuk sebuah huruf untuk tahu cara melafalkannya.",
+ l1:"Alif — di awal kata iqra’ dibaca dengan bunyi “i”.", l2:"Qāf — bunyi “q” yang dalam dari pangkal tenggorokan. Bukan “k”!", l3:"Rā’ — bunyi “r” yang bergetar. Dengan fatḥah dibaca tebal.", l4:"Hamzah — hentian singkat di tenggorokan yang menutup kata: iqra’.",
+ fact1:"Kelas percobaan gratis 30 menit", fact2:"Mulai $6 per pelajaran", fact3:"Langsung via Zoom", fact4:"Anak-anak dipersilakan", teacherCTA:"Tonton pelajaran gratis", perLesson:"per pelajaran", perStudentNote:"Harga grup dihitung per siswa.", priceTrialCTA:"Mulai dengan kelas gratis"});
 const labels = {en:"English",ar:"العربية",fr:"Français",de:"Deutsch",ru:"Русский",es:"Español",tr:"Türkçe",zh:"中文",id:"Bahasa Indonesia"};
 function applyLang(lang) {
   const dict = translations[lang] || translations.en;
+  window.IQRAA_DICT = dict;
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -197,6 +234,7 @@ function applyLang(lang) {
   try { localStorage.setItem('iqraa-language', lang); } catch (e) {}
   const select = document.getElementById('language-select');
   if (select && select.value !== lang) select.value = lang;
+  document.dispatchEvent(new Event('iqraa-lang'));
 }
 document.addEventListener('DOMContentLoaded', () => {
   const select = document.getElementById('language-select');
