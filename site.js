@@ -102,3 +102,17 @@
   });
   document.addEventListener('iqraa-lang', () => { if (active) show(active); });
 })();
+
+/* Pay buttons: open PayPal.Me with the package amount, or WhatsApp if no PayPal user is set */
+(function () {
+  const c = window.IQRAA_CONFIG || {};
+  document.querySelectorAll('[data-amount]').forEach(btn => {
+    const amount = btn.dataset.amount, pkg = btn.dataset.pkg || '';
+    if (c.paypalMeUser) {
+      btn.href = 'https://www.paypal.com/paypalme/' + encodeURIComponent(c.paypalMeUser) + '/' + amount + 'USD';
+    } else if (c.whatsapp) {
+      btn.href = c.whatsapp + '?text=' + encodeURIComponent('Hello Iqraa Center, I want to pay for ' + pkg + ' ($' + amount + ').');
+    }
+    btn.target = '_blank'; btn.rel = 'noopener noreferrer';
+  });
+})();
