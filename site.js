@@ -9,21 +9,71 @@
     .filter(x => x[1]).map(x => '<a href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + '</a>').join(' · ');
   const yt = document.getElementById('youtube-button'); if (yt && s.youtube) yt.href = s.youtube;
 
-  function videoId(u) { const m = String(u).match(/(?:v=|shorts\/|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u) ? u : ''); }
-  function render(id, list, isShort) {
-    const box = document.getElementById(id); if (!box) return;
-    const items = (list || []).map(v => typeof v === 'string' ? {url: v} : v).map(v => ({id: videoId(v.url || v.id), title: v.title})).filter(v => v.id);
-    if (!items.length) { box.parentElement.style.display = 'none'; return; }
-    box.innerHTML = items.map(v => '<article class="video-card' + (isShort ? ' short' : '') + '"><a href="https://www.youtube.com/' + (isShort ? 'shorts/' : 'watch?v=') + v.id + '" target="_blank" rel="noopener noreferrer" aria-label="' + (v.title || 'YouTube') + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg"><span class="play">&#9654;</span></a>' + (v.title ? '<h3>' + v.title + '</h3>' : '') + '</article>').join('');
+  /* ---------- Video player (one dialog for every video) ---------- */
+  const T = (k, f) => ((window.IQRAA_DICT || {})[k]) || f;
+  const esc = x => String(x).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const dlg = document.getElementById('player'), frame = document.getElementById('player-frame');
+  let lastFocus = null;
+  function play(id, isShort, title) {
+    if (!dlg || !frame) { window.open('https://www.youtube.com/' + (isShort ? 'shorts/' : 'watch?v=') + id, '_blank'); return; }
+    lastFocus = document.activeElement;
+    dlg.classList.toggle('is-short', !!isShort);
+    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1" title="' + esc(title || 'Iqraa Center video') + '" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
-  render('shorts', c.videos && c.videos.shorts, true);
-  render('long-videos', c.videos && c.videos.long, false);
-  const pl = document.getElementById('playlists');
-  if (pl) {
-    const L = (c.videos && c.videos.playlists) || [];
-    if (!L.length) pl.parentElement.style.display = 'none';
-    else pl.innerHTML = L.map(p => { const m = String(p.url).match(/list=([A-Za-z0-9_-]+)/); if (!m) return '';
-      return '<article class="video-card"><div class="pl-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/videoseries?list=' + m[1] + '" title="' + p.title + '" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><h3>' + p.title + '</h3><p class="pl-meta">&#9654; ' + p.count + ' &middot; <a href="' + p.url + '" target="_blank" rel="noopener noreferrer" data-i18n="openPlaylist">Open on YouTube</a></p></article>'; }).join('');
+  function stop() { if (frame) frame.innerHTML = ''; if (lastFocus) lastFocus.focus(); }
+  if (dlg) {
+    dlg.addEventListener('close', stop);
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    document.getElementById('player-x').addEventListener('click', () => dlg.close());
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-play]'); if (!b) return;
+    e.preventDefault(); play(b.dataset.play, b.dataset.short === '1', b.dataset.title);
+  });
+
+  /* ---------- Alphabet wall ---------- */
+  const abc = document.getElementById('abc');
+  if (abc && c.letters) {
+    abc.innerHTML = c.letters.map(([ar, name, id, views]) =>
+      '<button type="button" class="tile' + (views ? ' hot' : '') + '" data-play="' + id + '" data-short="1" data-title="' + esc(name) + '" aria-label="' + esc(name) + '">' +
+      '<span class="t-ar" lang="ar">' + ar + '</span><span class="t-name" dir="ltr">' + esc(name) + '</span>' +
+      (views ? '<span class="t-views" dir="ltr">&#9654; ' + views + '</span>' : '') + '</button>').join('');
+  }
+
+  /* ---------- Intro video ---------- */
+  const intro = document.getElementById('intro-video');
+  if (intro && c.introVideo) { intro.dataset.play = c.introVideo; intro.dataset.title = 'Welcome to Iqraa Center'; }
+
+  /* ---------- Video library with topic tabs ---------- */
+  const tabs = document.getElementById('lib-tabs'), panel = document.getElementById('lib-panel');
+  const lib = c.library || [];
+  let current = 0;
+  function card(v, isShort) {
+    return '<button type="button" class="vcard' + (isShort ? ' short' : '') + '" data-play="' + v[0] + '" data-short="' + (isShort ? 1 : 0) + '" data-title="' + esc(v[1]) + '">' +
+      '<span class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v[0] + '/' + (isShort ? 'hqdefault' : 'mqdefault') + '.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + v[0] + '/hqdefault.jpg\'"><span class="play" aria-hidden="true"></span></span>' +
+      '<span class="vtitle" dir="auto">' + esc(v[1]) + '</span></button>';
+  }
+  function showTab(i) {
+    current = i; const g = lib[i]; if (!g || !panel) return;
+    tabs.querySelectorAll('[role=tab]').forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    let h = '<div class="vgrid">' + (g.long || []).map(v => card(v, false)).join('') + '</div>';
+    if (g.shorts && g.shorts.length) h += '<h3 class="shorts-h">' + esc(T('shortsLabel', 'One-minute Shorts')) + '</h3><div class="srow">' + g.shorts.map(v => card(v, true)).join('') + '</div>';
+    if (g.playlist) h += '<p class="series"><a href="https://www.youtube.com/playlist?list=' + g.playlist + '" target="_blank" rel="noopener noreferrer">' + esc(T('fullSeries', 'Watch the full series on YouTube')) + '</a></p>';
+    panel.innerHTML = h;
+  }
+  if (tabs && lib.length) {
+    tabs.innerHTML = lib.map((g, i) => '<button type="button" role="tab" id="tab-' + i + '" data-i18n="' + g.key + '">' + g.key + '</button>').join('');
+    tabs.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) showTab([...tabs.children].indexOf(t)); });
+    tabs.addEventListener('keydown', e => {
+      const n = lib.length; let k = null;
+      if (e.key === 'ArrowRight') k = document.documentElement.dir === 'rtl' ? current - 1 : current + 1;
+      if (e.key === 'ArrowLeft') k = document.documentElement.dir === 'rtl' ? current + 1 : current - 1;
+      if (k === null) return; k = (k + n) % n; showTab(k); tabs.children[k].focus();
+    });
+    showTab(0);
+    document.addEventListener('iqraa-lang', () => showTab(current));
   }
   function countdown(url) {
     const b = document.getElementById('auto-banner'); if (!b) return;

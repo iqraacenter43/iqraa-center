@@ -16,6 +16,7 @@
 <nav>
 <a class="brand" href="index.html"><img src="assets/logo-icon.png" alt="" width="44" height="44"><span>Iqraa Center</span></a>
 <div class="navlinks">
+<a class="small" href="#letters" data-i18n="navLetters">Alphabet</a>
 <a class="small" href="#learn" data-i18n="navLessons">Lessons</a>
 <a class="small" href="#teacher" data-i18n="navTeacher">Teacher</a>
 <a class="small" href="#price" data-i18n="navPrices">Prices</a>
@@ -49,6 +50,19 @@
 </header>
 
 <main>
+<section class="proof" aria-label="Iqraa Center in numbers"><ul class="wrap stats">
+<li><b>125+</b><span data-i18n="stat1">free video lessons</span></li>
+<li><b>28</b><span data-i18n="stat2">letters, each with its own lesson</span></li>
+<li><b>28K</b><span data-i18n="stat3">views on our Ayn lesson</span></li>
+<li><b>36</b><span data-i18n="stat4">students taught online</span></li>
+</ul></section>
+
+<section id="letters" class="letters"><div class="wrap">
+<h2 data-i18n="lettersTitle">Hear every Arabic letter</h2>
+<p class="lead" data-i18n="lettersLead">Tap a letter to watch a one-minute lesson on how to pronounce it.</p>
+<div class="abc" id="abc" dir="rtl"></div>
+</div></section>
+
 <section id="learn" class="learn"><div class="wrap">
 <h2 data-i18n="goalsTitle">Choose what you want to learn</h2>
 <p class="lead" data-i18n="goalsLead">Your lessons are planned around your goals.</p>
@@ -60,7 +74,7 @@
 </div></section>
 
 <section id="teacher" class="teacher"><div class="wrap teacher-grid">
-<div class="portrait"><img src="https://i.ytimg.com/vi/o2nKJPOBXtc/hqdefault.jpg" alt="Hisham Shukrallah teaching Arabic" loading="lazy"></div>
+<button type="button" class="intro" id="intro-video" data-i18n-aria="watchIntro" aria-label="Watch the welcome video"><img src="https://i.ytimg.com/vi/EoCfUFgzap0/hqdefault.jpg" alt="" loading="lazy"><span class="play-big" aria-hidden="true"></span><span class="intro-cap" data-i18n="watchIntro">Watch the welcome video</span></button>
 <div>
 <h2 data-i18n="teacherTitle">Meet your teacher: Hisham Shukrallah</h2>
 <p data-i18n="teacherText">An Egyptian teacher of Arabic for non-native speakers with more than three years of online teaching experience.</p>
@@ -70,11 +84,11 @@
 </div></section>
 
 <section id="videos" class="videos"><div class="wrap">
-<h2 data-i18n="videosTitle">Watch free Arabic lessons</h2>
-<h3 data-i18n="shortsTitle">Popular YouTube Shorts</h3><div class="vrow shorts" id="shorts"></div>
-<div class="vblock"><h3 data-i18n="longTitle">Long-form lessons</h3><div class="vrow" id="long-videos"></div></div>
-<div class="vblock"><h3 data-i18n="playlistsTitle">Playlists</h3><div class="vrow" id="playlists"></div></div>
-<p class="vblock"><a class="btn navy" id="youtube-button" href="#" target="_blank" rel="noopener" data-i18n="youtubeBtn">Visit our YouTube channel</a></p>
+<h2 data-i18n="libTitle">Free video lessons</h2>
+<p class="lead" data-i18n="libLead">More than 125 lessons from our YouTube channel. Pick a topic and start watching.</p>
+<div class="tabs" role="tablist" id="lib-tabs"></div>
+<div id="lib-panel" role="tabpanel"></div>
+<p class="vblock"><a class="btn navy" id="youtube-button" href="https://www.youtube.com/@IqraaCenter454" target="_blank" rel="noopener" data-i18n="youtubeBtn">Visit our YouTube channel</a></p>
 </div></section>
 
 <section id="start" class="start"><div class="wrap">
@@ -134,6 +148,14 @@
 <div><strong>Iqraa Center</strong><p class="foot-tag">Arabic for Life &amp; Quran</p><div class="socials"><span data-i18n="follow">Follow Iqraa Center</span><span id="social-links"></span></div></div>
 <div><b data-i18n="contact">Contact</b><div>WhatsApp: <a data-config-link="whatsapp" href="https://wa.me/201551856659">+20 155 185 6659</a></div><div>Email: <a data-email href="mailto:iqraacenter4@gmail.com">iqraacenter4@gmail.com</a></div></div>
 </div></footer>
+
+<dialog class="player" id="player" aria-label="Video">
+<div class="player-box">
+<button type="button" class="player-x" id="player-x" data-i18n-aria="closeVideo" aria-label="Close video">&times;</button>
+<div class="player-frame" id="player-frame"></div>
+<div class="player-cta"><p data-i18n="modalCTA">Want your teacher to check your pronunciation? Book a free 30-minute lesson.</p><a class="btn gold" href="register.html" data-i18n="modalBtn">Book free trial</a></div>
+</div>
+</dialog>
 
 <div class="mobile-bar"><a class="btn gold" href="register.html" data-i18n="navTrial">Free trial</a><a class="btn wa" data-config-link="whatsapp" href="https://wa.me/201551856659" target="_blank" rel="noopener">WhatsApp</a></div>
 
