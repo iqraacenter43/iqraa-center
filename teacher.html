@@ -14,8 +14,8 @@ body,button,input{font-family:Cairo,"Geeza Pro",Arial,sans-serif;line-height:1.8
 <main class="form-main"><div class="wrap"><section class="panel t-box">
 <div id="in" hidden><h1>أهلًا يا أستاذ هشام</h1><p>من هنا تغيّر أيامك وساعاتك وتشوف طلابك.</p>
 <a class="btn gold" id="go" rel="noreferrer">افتح مواعيدي وطلابي</a><button type="button" class="t-out" id="out">اخرج من الجهاز ده</button></div>
-<form id="ask" hidden><h1>دخول المعلم</h1><p>الصفحة دي للمعلم بس. الصق رابط اللوحة الخاص مرة واحدة، والجهاز هيفتكره.</p>
-<label for="code">رابط اللوحة الخاص</label><input id="code" type="password" dir="ltr" autocomplete="off" required aria-describedby="err">
+<form id="ask" hidden><h1>دخول المعلم</h1><p>الصفحة دي للمعلم بس. الصق رابطك الخاص أو الكود مرة واحدة، والجهاز هيفتكره.</p>
+<label for="code">الرابط الخاص أو الكود</label><input id="code" type="password" dir="ltr" autocomplete="off" required aria-describedby="err">
 <p class="err" id="err" role="alert" hidden></p><button class="btn gold" id="enter">ادخل</button>
 <p><a href="book.html">طالب؟ احجز حصتك المجانية من هنا</a></p></form>
 </section></div></main>
@@ -25,7 +25,7 @@ body,button,input{font-family:Cairo,"Geeza Pro",Arial,sans-serif;line-height:1.8
   var $ = function (id) { return document.getElementById(id); }, api = window.IQRAA_CONFIG.bookingApi, NAME = 'iqraaTeacher';
   function read() { try { return localStorage.getItem(NAME); } catch (e) { return null; } }
   function save(v) { try { v ? localStorage.setItem(NAME, v) : localStorage.removeItem(NAME); } catch (e) {} }
-  function pick(s) { return (String(s).match(/(?:^|[=\s])([0-9a-f]{64})(?![0-9a-f])/) || [])[1]; }
+  function pick(s) { return (String(s).match(/(?:^|[^0-9a-f])([0-9a-f]{64})(?![0-9a-f])/i) || [])[1]; }
   function show(k) { $('in').hidden = !k; $('ask').hidden = !!k; if (k) $('go').href = api + '?hours=' + k; }
   // A wrong code gets the public list of times back; the private page itself cannot be read from here.
   function wrong(k) { return fetch(api + '?hours=' + k).then(function (r) { return r.json(); }).then(function () { return true; }, function () { return false; }); }
@@ -41,7 +41,11 @@ body,button,input{font-family:Cairo,"Geeza Pro",Arial,sans-serif;line-height:1.8
   }
   $('ask').onsubmit = function (e) { e.preventDefault(); enter(pick($('code').value)); };
   $('out').onclick = function () { save(null); show(null); };
-  var h = location.hash.slice(1);
-  if (h) { history.replaceState(null, '', location.pathname); show(null); enter(pick(h)); } else show(read());
+  function start() {
+    var h = location.hash.slice(1);
+    if (h) { history.replaceState(null, '', location.pathname); show(null); enter(pick(h)); } else show(read());
+  }
+  window.addEventListener('hashchange', function () { if (location.hash) start(); });
+  start();
 })();
 </script></body></html>
