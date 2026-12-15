@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة مركز اقرأ</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#14233F;--gold:#D9A441;--paper:#FBF7EE;--mute:#5B6577;--line:#E6E0D2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#17233A;font:16px/1.7 Cairo,Tahoma,Arial,sans-serif;padding-bottom:110px}
+header{background:var(--night);color:var(--paper);padding:20px 16px}
+h1{font-size:24px;margin:0}header p{margin:2px 0 0;color:#D5DCEA}
+main{max-width:560px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.link{background:none;border:0;color:var(--night);text-decoration:underline;text-underline-offset:4px;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.h,.off{min-height:46px;border:1px solid #B9BFCA;border-radius:10px;background:#fff;padding:0;line-height:1.2}
+.h b{display:block;font-size:17px}.h small{font-size:12px}
+.h[aria-pressed=true]{background:var(--night);border-color:var(--night);color:var(--paper)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.off{padding:6px 2px;font-size:14px;line-height:1.5}
+.off[aria-pressed=true],#pause[aria-pressed=true]{background:#A32A1E;border-color:#A32A1E;color:#fff}
+#pause{border:1px solid #B9BFCA;border-radius:24px;background:#fff;padding:8px 18px;min-height:46px;white-space:nowrap}
+#leave{display:block;margin:20px auto 0}
+.hint{color:var(--mute);margin:0 0 10px;font-size:15px}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button,.filters button{border:1px solid #D5DCEA66;border-radius:22px;background:none;padding:6px 18px;min-height:44px}
+.tabs [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--night);font-weight:700}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;text-align:center}
+.counts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:14px;line-height:1.5}.counts b{display:block;font-size:24px;line-height:1.3}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.filters button{border-color:#B9BFCA;padding:4px 14px;font-size:15px}
+.filters [aria-pressed=true]{background:var(--night);color:var(--paper);border-color:var(--night)}
+.st p{margin:4px 0}.st .when{font-weight:700}.st .meta{color:var(--mute);font-size:15px}
+.tag{border-radius:14px;padding:2px 12px;font-size:14px;background:#E8ECF4;white-space:nowrap}.tag.due{background:#FBE3B8}.tag.good{background:#D7EFDD}.tag.bad{background:#F6DAD6}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.act a,.act button{flex:1 1 auto;min-height:46px;border-radius:23px;border:1px solid #B9BFCA;background:#fff;padding:8px 14px;text-align:center;text-decoration:none;color:inherit}
+.act a{background:#25D366;border-color:#25D366;color:#0B2B17;font-weight:700}
+.bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));text-align:center}
+#save{width:100%;max-width:528px;min-height:50px;border:0;border-radius:26px;background:var(--gold);color:var(--night);font-weight:700;font-size:18px}
+#save:disabled{background:#EDE8DB;color:var(--mute);cursor:default}
+.fail,#error{color:#A32A1E;font-weight:700;margin:0 0 8px}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>لوحة مركز اقرأ</h1><p>كل المواعيد بتوقيت مصر</p>
+<div class="tabs" role="group" aria-label="أقسام اللوحة"><button type="button" id="tab-students" aria-pressed="true">الطلاب</button><button type="button" id="tab-hours" aria-pressed="false">مواعيدي</button></div></header>
+<main id="students" hidden>
+<div class="counts" id="counts"></div>
+<div class="filters" id="filters" role="group" aria-label="اعرض"></div>
+<div id="list"></div>
+</main>
+<main id="main" hidden>
+<section class="top"><div><h2>الحجز</h2><p class="hint" id="state" style="margin:0"></p></div><button id="pause" type="button"></button></section>
+<section><h2>إجازة يوم معيّن</h2><p class="hint">دوس على اليوم عشان يتقفل المرة دي بس.</p><div class="days" id="off"></div></section>
+<p class="hint">الساعة الغامقة مفتوحة للحجز، وبتتكرر كل أسبوع. الحصص المحجوزة قبل كده مش بتتلغي لما تقفل ساعتها.</p>
+<div id="week"></div>
+</main>
+<button type="button" class="link" id="leave">اخرج من الجهاز ده</button>
+<div class="bar" id="bar"><p id="error" role="alert" hidden></p><button id="save" type="button" disabled>بيحمّل…</button></div>
+<script src="site-config.js"></script>
+<script>
+(function () {
+  var NAMES = { 6: 'السبت', 7: 'الأحد', 1: 'الاثنين', 2: 'الثلاثاء', 3: 'الأربعاء', 4: 'الخميس', 5: 'الجمعة' };
+  var $ = function (id) { return document.getElementById(id); }, key = '', plan, days, saved = '';
+  var NAME = 'iqraaTeacher';
+  function store(v) { try { if (v === undefined) return localStorage.getItem(NAME); if (v) localStorage.setItem(NAME, v); else localStorage.removeItem(NAME); } catch (e) {} return null; }
+  function leave() { store(''); location.replace('teacher.html'); }
+  function call(admin, more, good, bad) {
+    fetch(window.IQRAA_CONFIG.bookingApi, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', body: JSON.stringify(Object.assign({ admin: admin, key: key }, more)) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r.ok) return good(r.data); if (r.error === 'key') return leave(); throw new Error(r.error); })
+      .catch(function (e) { console.error(e); bad(); });
+  }
+  function err(t) { $('error').textContent = t; $('error').hidden = !t; }
+  function btn(cls, on, label, click) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', label);
+    b.onclick = function () { b.setAttribute('aria-pressed', click()); changed(); }; return b;
+  }
+  function toggle(list, x) { var i = list.indexOf(x); if (i < 0) list.push(x); else list.splice(i, 1); return i < 0; }
+  function changed() {
+    var dirty = JSON.stringify(plan) !== saved;
+    $('save').disabled = !dirty; $('save').textContent = dirty ? 'احفظ المواعيد' : 'المواعيد محفوظة'; err('');
+    $('pause').textContent = plan.paused ? 'افتح الحجز' : 'وقّف الحجز'; $('pause').setAttribute('aria-pressed', plan.paused);
+    $('state').textContent = plan.paused ? 'واقف، ومفيش مواعيد ظاهرة للطلاب' : 'شغال';
+  }
+  var MSG = {"en": ["Assalamu alaikum {n}! This is Hisham from Iqraa Center. Your free lesson is booked: {t} (your time). What would you like to learn first?", "Assalamu alaikum {n}! Reminder: your free Arabic lesson is {t} (your time). Zoom: {z} - are you coming?", "Assalamu alaikum {n}! Thank you for the lesson. You can choose your next lessons here: {u} - do you have any questions?", "Assalamu alaikum {n}! We missed you in your free lesson. You can choose another time here: {u}"], "ar": ["السلام عليكم {n}! معك هشام من مركز اقرأ. تم حجز حصتك المجانية: {t} بتوقيتك. ما أول شيء تحب أن تتعلمه؟", "السلام عليكم {n}! تذكير بحصتك المجانية: {t} بتوقيتك. رابط Zoom: {z} هل ستحضر؟", "السلام عليكم {n}! شكرًا لك على الحصة. يمكنك اختيار حصصك القادمة من هنا: {u} هل لديك أي سؤال؟", "السلام عليكم {n}! افتقدناك في حصتك المجانية. يمكنك اختيار موعد آخر من هنا: {u}"], "fr": ["Assalamu alaikum {n} ! C’est Hisham, d’Iqraa Center. Votre cours gratuit est réservé : {t} (votre heure). Que voulez-vous apprendre en premier ?", "Assalamu alaikum {n} ! Rappel : votre cours d’arabe gratuit a lieu {t} (votre heure). Zoom : {z} - serez-vous là ?", "Assalamu alaikum {n} ! Merci pour le cours. Vous pouvez choisir vos prochains cours ici : {u} - avez-vous des questions ?", "Assalamu alaikum {n} ! Vous nous avez manqué au cours gratuit. Choisissez un autre horaire ici : {u}"], "de": ["Assalamu alaikum {n}! Hier ist Hisham von Iqraa Center. Deine kostenlose Stunde ist gebucht: {t} (deine Zeit). Was möchtest du zuerst lernen?", "Assalamu alaikum {n}! Erinnerung an deine kostenlose Arabischstunde: {t} (deine Zeit). Zoom: {z} - kommst du?", "Assalamu alaikum {n}! Danke für die Stunde. Deine nächsten Stunden kannst du hier wählen: {u} - hast du Fragen?", "Assalamu alaikum {n}! Wir haben dich in der kostenlosen Stunde vermisst. Hier kannst du einen neuen Termin wählen: {u}"], "ru": ["Ассаляму алейкум, {n}! Это Хишам из Iqraa Center. Вы записаны на бесплатный урок: {t} (ваше время). Что вы хотите выучить в первую очередь?", "Ассаляму алейкум, {n}! Напоминаю о бесплатном уроке арабского: {t} (ваше время). Zoom: {z} - вы придёте?", "Ассаляму алейкум, {n}! Спасибо за урок. Выбрать следующие занятия можно здесь: {u} - есть ли у вас вопросы?", "Ассаляму алейкум, {n}! Нам не хватало вас на бесплатном уроке. Выбрать другое время можно здесь: {u}"], "es": ["Assalamu alaikum, {n}. Soy Hisham, de Iqraa Center. Tu clase gratis está reservada: {t} (tu hora). ¿Qué te gustaría aprender primero?", "Assalamu alaikum, {n}. Te recuerdo tu clase gratis de árabe: {t} (tu hora). Zoom: {z} - ¿vas a venir?", "Assalamu alaikum, {n}. Gracias por la clase. Puedes elegir tus próximas clases aquí: {u} - ¿tienes alguna pregunta?", "Assalamu alaikum, {n}. Te echamos de menos en tu clase gratis. Puedes elegir otra hora aquí: {u}"], "tr": ["Selamün aleyküm {n}! Ben Iqraa Center’dan Hisham. Ücretsiz dersiniz ayrıldı: {t} (sizin saatinizle). Önce ne öğrenmek istersiniz?", "Selamün aleyküm {n}! Ücretsiz Arapça dersinizi hatırlatırım: {t} (sizin saatinizle). Zoom: {z} - gelecek misiniz?", "Selamün aleyküm {n}! Ders için teşekkürler. Sonraki derslerinizi buradan seçebilirsiniz: {u} - sorunuz var mı?", "Selamün aleyküm {n}! Ücretsiz dersinizde sizi göremedik. Buradan başka bir saat seçebilirsiniz: {u}"], "zh": ["{n}，您好！我是 Iqraa Center 的 Hisham。您的免费课已预约：{t}（您的当地时间）。您最想先学什么？", "{n}，您好！提醒您免费阿拉伯语课的时间：{t}（您的当地时间）。Zoom：{z} 您会来上课吗？", "{n}，您好！谢谢您来上课。您可以在这里选择后续课程：{u} 您有什么问题吗？", "{n}，您好！很遗憾您没能来上免费课。您可以在这里重新选择时间：{u}"], "id": ["Assalamu alaikum {n}! Saya Hisham dari Iqraa Center. Kelas gratis Anda sudah dipesan: {t} (waktu Anda). Apa yang ingin Anda pelajari dulu?", "Assalamu alaikum {n}! Pengingat kelas bahasa Arab gratis Anda: {t} (waktu Anda). Zoom: {z} - apakah Anda akan hadir?", "Assalamu alaikum {n}! Terima kasih sudah mengikuti kelas. Anda bisa memilih kelas berikutnya di sini: {u} - ada pertanyaan?", "Assalamu alaikum {n}! Kami menunggu Anda di kelas gratis. Anda bisa memilih waktu lain di sini: {u}"]};
+  var ST = { Booked: 'محجوز', Attended: 'حضر', 'No-show': 'محضرش', Cancelled: 'ملغي', 'Active student': 'طالب مشترك' };
+  var GOAL = { 'Quran reading': 'قراءة القرآن', 'Daily Arabic': 'عربي للحياة اليومية', 'Letters and writing': 'الحروف والكتابة', 'For my child': 'لطفل', Other: 'غير محدد' };
+  var LEVEL = { Yes: 'بيقرا الحروف', 'A little': 'بيقرا شوية', No: 'مش بيقرا الحروف' };
+  var LANG = { en: 'إنجليزي', ar: 'عربي', fr: 'فرنسي', de: 'ألماني', ru: 'روسي', es: 'إسباني', tr: 'تركي', zh: 'صيني', id: 'إندونيسي' };
+  var FROM = { comment: 'كومنت', whatsapp: 'واتساب', dm: 'رسالة خاصة', tiktok: 'تيك توك', rebook: 'حجز تاني', direct: 'الموقع' };
+  var VIEWS = { next: 'الجاية', due: 'محتاجة رد منك', all: 'الكل' }, view = 'next', people = [], info = {};
+  function due(p) { return p.status === 'Booked' && Date.parse(p.start) + 1800000 < Date.now(); }
+  function next(p) { return p.status === 'Booked' && !due(p); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function cairo(p) { return new Date(p.start).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); }
+  function chat(p) {
+    var i = p.status === 'Attended' ? 2 : p.status === 'No-show' ? 3 : Date.parse(p.start) - Date.now() < 86400000 ? 1 : 0;
+    var label = ['ابعت ترحيب', 'ابعت تذكير', 'ابعت الباقات', 'ابعت معاد جديد'][i];
+    var lang = MSG[p.lang] ? p.lang : 'en';
+    var time = new Date(p.start).toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : lang, { timeZone: p.tz, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+    var v = { n: p.name, t: time, z: info.zoom, u: info.site + (i === 2 ? 'pay.html' : 'book.html?from=rebook') };
+    var a = el('a', '', p.status === 'Active student' || p.status === 'Cancelled' || due(p) ? 'افتح الواتساب' : label); a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://wa.me/' + p.phone + (a.textContent === label ? '?text=' + encodeURIComponent(MSG[lang][i].replace(/\{(\w)\}/g, function (_, k) { return v[k]; })) : '');
+    return a;
+  }
+  function students() {
+    var n = function (f) { return people.filter(f).length; }, is = function (s) { return function (p) { return p.status === s; }; };
+    $('counts').replaceChildren.apply($('counts'), [['جاية', n(next)], ['حضروا', n(is('Attended')) + n(is('Active student'))], ['محضروش', n(is('No-show'))], ['مشتركين', n(is('Active student'))]].map(function (x) {
+      var d = el('div'); d.append(el('b', '', x[1]), x[0]); return d; }));
+    $('filters').replaceChildren.apply($('filters'), Object.keys(VIEWS).map(function (k) {
+      var c = k === 'due' ? n(due) : 0, b = el('button', '', VIEWS[k] + (c ? ' (' + c + ')' : '')); b.type = 'button'; b.setAttribute('aria-pressed', k === view);
+      b.onclick = function () { view = k; students(); $('filters').querySelector('[aria-pressed=true]').focus(); }; return b; }));
+    var list = people.filter(view === 'next' ? next : view === 'due' ? due : function () { return true; })
+      .sort(function (a, b) { return (view === 'next' ? 1 : -1) * (Date.parse(a.start) - Date.parse(b.start)); });
+    $('list').replaceChildren.apply($('list'), list.length ? list.map(card) : [el('p', 'hint', { next: 'مفيش حصص جاية لسه. أول ما طالب يحجز هيظهر هنا.', due: 'كله تمام، مفيش حاجة مستنياك.', all: 'مفيش حجوزات لسه.' }[view])]);
+  }
+  function card(p) {
+    var s = el('section', 'st'), top = el('div', 'top'), act = el('div', 'act'), name = el('h2'), bdi = el('bdi', '', p.name);
+    name.append(bdi);
+    top.append(name, el('span', 'tag ' + (due(p) ? 'due' : { Attended: 'good', 'Active student': 'good', 'No-show': 'bad', Cancelled: 'bad' }[p.status] || ''), due(p) ? 'حضر ولا لأ؟' : ST[p.status]));
+    s.append(top, el('p', 'when', cairo(p)), el('p', 'meta', [GOAL[p.goal] || p.goal, LEVEL[p.level] || p.level].join(' · ')),
+      el('p', 'meta', 'لغته: ' + (LANG[p.lang] || p.lang) + ' · جه من: ' + (FROM[p.from] || p.from)));
+    act.append(chat(p));
+    (due(p) ? ['Attended', 'No-show'] : p.status === 'Booked' ? ['Cancelled'] : p.status === 'Attended' ? ['Active student'] : []).forEach(function (x) {
+      var b = el('button', '', { Attended: 'حضر', 'No-show': 'محضرش', Cancelled: 'الغي الحصة', 'Active student': 'دفع واشترك' }[x]); b.type = 'button';
+      b.onclick = function () {
+        if (x === 'Cancelled' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ دوس تاني'; return; }
+        act.querySelectorAll('button').forEach(function (q) { q.disabled = true; }); b.textContent = 'بيحفظ…';
+        call('status', { id: p.id, status: x }, function (r) { people = r; students(); },
+          function () { students(); $('list').prepend(el('p', 'fail', 'متحفظش. اتأكد من النت وجرّب تاني.')); });
+      };
+      act.append(b);
+    });
+    s.append(act); return s;
+  }
+  function tab(h) {
+    $('main').hidden = !h; $('bar').hidden = !h; $('students').hidden = h;
+    $('tab-hours').setAttribute('aria-pressed', h); $('tab-students').setAttribute('aria-pressed', !h);
+  }
+  $('tab-hours').onclick = function () { if (plan) tab(true); }; $('tab-students').onclick = function () { if (plan) tab(false); };
+  function week() {
+    $('week').replaceChildren.apply($('week'), [6, 7, 1, 2, 3, 4, 5].map(function (d) {
+      var s = document.createElement('section'), top = document.createElement('div'), h = document.createElement('h2'), g = document.createElement('div'), c = document.createElement('button');
+      top.className = 'top'; h.textContent = NAMES[d]; g.className = 'grid'; c.className = 'link'; c.type = 'button'; c.textContent = 'اقفل اليوم';
+      c.setAttribute('aria-label', 'اقفل يوم ' + NAMES[d]);
+      c.onclick = function () { plan.hours[d] = []; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', false); }); changed(); };
+      for (var i = 8; i <= 21; i++) (function (i) {
+        var n = i % 12 || 12, p = i < 12 ? 'ص' : 'م';
+        var b = btn('h', plan.hours[d].indexOf(i) >= 0, NAMES[d] + ' ' + n + ' ' + p, function () { var r = toggle(plan.hours[d], i); plan.hours[d].sort(function (a, b) { return a - b; }); return r; });
+        b.innerHTML = '<b>' + n + '</b><small>' + p + '</small>'; g.append(b);
+      })(i);
+      top.append(h, c); s.append(top, g); return s;
+    }));
+  }
+  function show(r) {
+    plan = r.plan; days = r.days;
+    for (var d = 1; d <= 7; d++) plan.hours[d] = plan.hours[d] || [];
+    $('off').replaceChildren.apply($('off'), days.map(function (x) {
+      var t = new Date(x + 'T12:00:00Z'), o = { timeZone: 'UTC' };
+      var name = t.toLocaleDateString('ar-EG-u-nu-latn', Object.assign({ weekday: 'long' }, o)), date = t.toLocaleDateString('ar-EG-u-nu-latn', Object.assign({ day: 'numeric', month: 'short' }, o));
+      var b = btn('off', plan.off.indexOf(x) >= 0, 'إجازة ' + name + ' ' + date, function () { var r = toggle(plan.off, x); plan.off.sort(); return r; });
+      b.append(name, document.createElement('br'), date); return b;
+    }));
+    week(); saved = JSON.stringify(plan); changed(); people = r.students; info = r; students(); tab(false);
+  }
+  $('pause').onclick = function () { plan.paused = !plan.paused; changed(); };
+  $('save').onclick = function () {
+    $('save').disabled = true; $('save').textContent = 'بيحفظ…';
+    var sent = JSON.stringify(plan);
+    call('save', { plan: JSON.parse(sent) }, function () { saved = sent; changed(); },
+      function () { changed(); err('المواعيد متحفظتش. اتأكد من النت ودوس احفظ تاني.'); });
+  };
+  $('leave').onclick = leave;
+  key = (location.hash.match(/[0-9a-f]{64}/) || [])[0] || store() || '';
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  if (!key) return leave();
+  call('load', {}, show, function () { $('save').textContent = 'مش متاح'; err('اللوحة مفتحتش. اتأكد من النت وحدّث الصفحة.'); });
+})();
+</script></body></html>

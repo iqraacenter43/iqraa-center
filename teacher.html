@@ -7,13 +7,11 @@
 body,button,input{font-family:Cairo,"Geeza Pro",Arial,sans-serif;line-height:1.8}
 .t-box{max-width:520px;margin-inline:auto}.t-box h1{font-family:inherit;font-size:28px;line-height:1.5;margin:0 0 8px}
 .t-box input{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-block:6px 14px}
-.t-box .btn{width:100%;text-align:center;font-size:18px}.t-out{display:block;margin:18px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:15px;min-height:44px;cursor:pointer}
+.t-box .btn{width:100%;text-align:center;font-size:18px}
 [hidden]{display:none!important}
 </style></head>
 <body><header><div class="wrap"><nav><a class="brand" href="index.html" dir="ltr"><img src="assets/logo-icon.png" alt="" width="44" height="44"><span>Iqraa Center</span></a></nav></div></header>
 <main class="form-main"><div class="wrap"><section class="panel t-box">
-<div id="in" hidden><h1>أهلًا يا أستاذ هشام</h1><p>من هنا تغيّر أيامك وساعاتك وتشوف طلابك.</p>
-<a class="btn gold" id="go" rel="noreferrer">افتح مواعيدي وطلابي</a><button type="button" class="t-out" id="out">اخرج من الجهاز ده</button></div>
 <form id="ask" hidden><h1>دخول المعلم</h1><p>الصفحة دي للمعلم بس. الصق رابطك الخاص أو الكود مرة واحدة، والجهاز هيفتكره.</p>
 <label for="code">الرابط الخاص أو الكود</label><input id="code" type="password" dir="ltr" autocomplete="off" required aria-describedby="err">
 <p class="err" id="err" role="alert" hidden></p><button class="btn gold" id="enter">ادخل</button>
@@ -25,25 +23,27 @@ body,button,input{font-family:Cairo,"Geeza Pro",Arial,sans-serif;line-height:1.8
   var $ = function (id) { return document.getElementById(id); }, api = window.IQRAA_CONFIG.bookingApi, NAME = 'iqraaTeacher';
   function read() { try { return localStorage.getItem(NAME); } catch (e) { return null; } }
   function save(v) { try { v ? localStorage.setItem(NAME, v) : localStorage.removeItem(NAME); } catch (e) {} }
-  function pick(s) { return (String(s).match(/(?:^|[^0-9a-f])([0-9a-f]{64})(?![0-9a-f])/i) || [])[1]; }
-  function show(k) { $('in').hidden = !k; $('ask').hidden = !!k; if (k) $('go').href = api + '?hours=' + k; }
-  // A wrong code gets the public list of times back; the private page itself cannot be read from here.
-  function wrong(k) { return fetch(api + '?hours=' + k).then(function (r) { return r.json(); }).then(function () { return true; }, function () { return false; }); }
+  function pick(s) { return (String(s).match(/(?:^|[^0-9a-f])([0-9a-f]{64})(?![0-9a-f])/i) || ['', ''])[1].toLowerCase(); }
+  // The dashboard is a page of this site; the code travels after # so it never reaches a server log.
+  function show(k) { if (k) location.replace('dashboard.html#' + k); else $('ask').hidden = false; }
+  function check(k) {
+    return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', body: JSON.stringify({ admin: 'load', key: k }) })
+      .then(function (r) { return r.json(); }).then(function (r) { return r.ok ? 'ok' : r.error === 'key' ? 'key' : 'net'; }, function () { return 'net'; });
+  }
   function fail(t) { $('err').textContent = t; $('err').hidden = false; }
   function enter(k) {
     if (!k) { show(null); return fail('الرابط ده مش كامل. انسخه كله والصقه تاني.'); }
     $('enter').disabled = true; $('enter').textContent = 'لحظة…';
-    wrong(k).then(function (bad) {
+    check(k).then(function (res) {
       $('enter').disabled = false; $('enter').textContent = 'ادخل';
-      if (bad) { show(null); return fail('الرابط ده مش صحيح.'); }
-      save(k); $('err').hidden = true; $('code').value = ''; show(k);
+      if (res !== 'ok') return fail(res === 'key' ? 'الكود ده مش صحيح.' : 'مقدرناش نوصل. اتأكد من النت ودوس ادخل تاني.');
+      save(k); show(k);
     });
   }
   $('ask').onsubmit = function (e) { e.preventDefault(); enter(pick($('code').value)); };
-  $('out').onclick = function () { save(null); show(null); };
   function start() {
     var h = location.hash.slice(1);
-    if (h) { history.replaceState(null, '', location.pathname); show(null); enter(pick(h)); } else show(read());
+    if (h) { history.replaceState(null, '', location.pathname); show(null); $('code').value = h; enter(pick(h)); } else show(read());
   }
   window.addEventListener('hashchange', function () { if (location.hash) start(); });
   start();
