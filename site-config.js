@@ -6,6 +6,9 @@ window.IQRAA_CONFIG = {
   // PayPal.Me username only (the part after paypal.me/). Example: "IqraaCenter".
   // Leave empty until you create it: the Pay buttons then open WhatsApp instead.
   paypalMeUser: "hishamshukrallah",
+  // Web address of the booking system (Google Apps Script, ends with /exec).
+  // While empty, the booking page sends people to WhatsApp instead.
+  bookingApi: "https://script.google.com/macros/s/AKfycbyfeW0hdyQDCnmGyDD2i5BorchNRb3kAACPFwRag90xvcJ1Oc9OnKzSl5WG01ET_EVv/exec",
   socials: {
     telegram: "https://t.me/iqraacenter22",
     instagram: "https://www.instagram.com/iqraacenterr/",

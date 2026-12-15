@@ -281,3 +281,33 @@ iframe.form-frame{width:100%;height:1500px;border:0;background:#fff;border-radiu
   .text-link{margin:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Booking page */
+.booking{max-width:720px}
+.booking section{padding:28px}
+.booking h2{font-size:26px}
+.booking [hidden]{display:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px 12px}
+.day{flex:0 0 auto;min-width:84px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;line-height:1.3;cursor:pointer;text-align:center}
+.day b{display:block;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.time,.chip span{display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;line-height:1.3;cursor:pointer}
+.day:hover,.time:hover,.chip:hover span{border-color:var(--night)}
+.day[aria-pressed=true],.time[aria-pressed=true],.chip input:checked+span{background:var(--night);color:var(--paper);border-color:var(--night)}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}
+.field{border:0;padding:0;margin:0 0 22px;min-width:0}
+.field>label,.field legend{display:block;font-weight:700;padding:0;margin-bottom:8px}
+.field input:not([type=radio]){width:100%;padding:13px 14px;border:1px solid #8A93A3;border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+[dir=rtl] .field input[dir=ltr]{text-align:right}
+.field input[aria-invalid=true]{border-color:#A32A1E}
+.panel .hint{font-size:16px;margin:8px 0 0}
+.panel .err{color:#A32A1E;font-weight:700;font-size:16px;margin:8px 0 0}
+.hp{position:absolute;left:-9999px}
+.panel .chosen{color:var(--ink);font-weight:700}
+.panel .when{color:var(--ink);font-size:22px;font-weight:700}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.6;cursor:wait}
+.done-links{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center}
+.done-links a{color:var(--night);font-weight:700}
