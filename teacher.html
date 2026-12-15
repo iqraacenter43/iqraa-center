@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دخول المعلم | Iqraa Center</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/favicon.png"><link rel="stylesheet" href="site.css">
+<style>
+body,button,input{font-family:Cairo,"Geeza Pro",Arial,sans-serif;line-height:1.8}
+.t-box{max-width:520px;margin-inline:auto}.t-box h1{font-family:inherit;font-size:28px;line-height:1.5;margin:0 0 8px}
+.t-box input{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-block:6px 14px}
+.t-box .btn{width:100%;text-align:center;font-size:18px}.t-out{display:block;margin:18px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:15px;min-height:44px;cursor:pointer}
+[hidden]{display:none!important}
+</style></head>
+<body><header><div class="wrap"><nav><a class="brand" href="index.html" dir="ltr"><img src="assets/logo-icon.png" alt="" width="44" height="44"><span>Iqraa Center</span></a></nav></div></header>
+<main class="form-main"><div class="wrap"><section class="panel t-box">
+<div id="in" hidden><h1>أهلًا يا أستاذ هشام</h1><p>من هنا تغيّر أيامك وساعاتك وتشوف طلابك.</p>
+<a class="btn gold" id="go" rel="noreferrer">افتح مواعيدي وطلابي</a><button type="button" class="t-out" id="out">اخرج من الجهاز ده</button></div>
+<form id="ask" hidden><h1>دخول المعلم</h1><p>الصفحة دي للمعلم بس. الصق رابط اللوحة الخاص مرة واحدة، والجهاز هيفتكره.</p>
+<label for="code">رابط اللوحة الخاص</label><input id="code" type="password" dir="ltr" autocomplete="off" required aria-describedby="err">
+<p class="err" id="err" role="alert" hidden></p><button class="btn gold" id="enter">ادخل</button>
+<p><a href="book.html">طالب؟ احجز حصتك المجانية من هنا</a></p></form>
+</section></div></main>
+<script src="site-config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, api = window.IQRAA_CONFIG.bookingApi, NAME = 'iqraaTeacher';
+  function read() { try { return localStorage.getItem(NAME); } catch (e) { return null; } }
+  function save(v) { try { v ? localStorage.setItem(NAME, v) : localStorage.removeItem(NAME); } catch (e) {} }
+  function pick(s) { return (String(s).match(/(?:^|[=\s])([0-9a-f]{64})(?![0-9a-f])/) || [])[1]; }
+  function show(k) { $('in').hidden = !k; $('ask').hidden = !!k; if (k) $('go').href = api + '?hours=' + k; }
+  // A wrong code gets the public list of times back; the private page itself cannot be read from here.
+  function wrong(k) { return fetch(api + '?hours=' + k).then(function (r) { return r.json(); }).then(function () { return true; }, function () { return false; }); }
+  function fail(t) { $('err').textContent = t; $('err').hidden = false; }
+  function enter(k) {
+    if (!k) { show(null); return fail('الرابط ده مش كامل. انسخه كله والصقه تاني.'); }
+    $('enter').disabled = true; $('enter').textContent = 'لحظة…';
+    wrong(k).then(function (bad) {
+      $('enter').disabled = false; $('enter').textContent = 'ادخل';
+      if (bad) { show(null); return fail('الرابط ده مش صحيح.'); }
+      save(k); $('err').hidden = true; $('code').value = ''; show(k);
+    });
+  }
+  $('ask').onsubmit = function (e) { e.preventDefault(); enter(pick($('code').value)); };
+  $('out').onclick = function () { save(null); show(null); };
+  var h = location.hash.slice(1);
+  if (h) { history.replaceState(null, '', location.pathname); show(null); enter(pick(h)); } else show(read());
+})();
+</script></body></html>
