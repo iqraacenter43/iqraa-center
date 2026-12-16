@@ -305,10 +305,61 @@ iframe.form-frame{width:100%;height:1500px;border:0;background:#fff;border-radiu
 .field input[aria-invalid=true]{border-color:#A32A1E}
 .panel .hint{font-size:16px;margin:8px 0 0}
 .panel .err{color:#A32A1E;font-weight:700;font-size:16px;margin:8px 0 0}
-.hp{position:absolute;left:-9999px}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .panel .chosen{color:var(--ink);font-weight:700}
 .panel .when{color:var(--ink);font-size:22px;font-weight:700}
 .btn.wide{width:100%}
 .btn[disabled]{opacity:.6;cursor:wait}
 .done-links{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center}
 .done-links a{color:var(--night);font-weight:700}
+
+.picked{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.picked p{margin:0}
+.picked button,.picked[hidden]{display:none}
+#details-h:focus{outline:none}
+
+/* Booking on phones: two short screens */
+@media(max-width:700px){
+  .book-page,html[lang=ar] .book-page{font-size:16px;line-height:1.5}
+  .book-page nav{padding:8px 0;flex-wrap:nowrap}
+  .book-page .brand{font-size:19px}
+  .book-page .brand img{width:34px;height:34px}
+  .book-page .language{padding:6px 10px}
+  .book-page .wrap{padding:0 14px}
+  .book-page .page-head{padding:4px 0 14px}
+  .book-page .page-head h1{font-size:25px;margin-bottom:2px}
+  .book-page .page-head p{font-size:15px}
+  .book-page[data-step="2"] .page-head,.book-page[data-step="3"] .page-head{display:none}
+  .book-page[data-step="1"] #details,.book-page[data-step="2"] #pick{display:none}
+  .book-page .form-main{padding:12px 0;min-height:0;background:none}
+  .book-page{background:var(--paper)}
+  .booking section{padding:16px;margin:0 0 12px}
+  .booking h2{font-size:21px;margin:0 0 8px}
+  .book-page .panel p{margin:0 0 10px}
+  .book-page .panel .hint{font-size:14px;margin:4px 0 0}
+  .book-page .panel .err{font-size:14px;margin:4px 0 0}
+  .book-page .tz{font-size:14px}
+  .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding:0;margin:0 0 14px}
+  .day{min-width:0;padding:7px 4px;font-size:14px}
+  .day b{font-size:18px}
+  .picked{margin-bottom:10px;padding:6px 12px}
+  .book-page .picked p{margin:0;font-size:15px}
+  .picked button{display:block;flex:none;min-height:36px;border:0;background:none;padding:0 4px;font:inherit;font-weight:700;color:var(--night);text-decoration:underline;cursor:pointer}
+  .field{margin:0 0 10px}
+  .field>label,.field legend{font-size:15px;margin-bottom:3px}
+  .field input:not([type=radio]){padding:8px 12px;min-height:44px}
+  .chip span{padding:8px 12px;font-size:15px}
+  .time{padding:10px 16px}
+  .field.two .chips{display:grid;grid-template-columns:1fr 1fr}
+  .field.two .chip span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px 6px;text-align:center;border-radius:14px}
+  .booking #details{padding:12px 14px}
+  .booking #details h2{font-size:18px;margin:0 0 4px}
+  .picked{padding:2px 12px;margin-bottom:8px}
+  #details .field{margin-bottom:8px}
+  #details .field>label,#details .field legend{font-size:14px;line-height:1.4;margin-bottom:2px}
+  #details .field input:not([type=radio]){padding:6px 12px;min-height:42px}
+  #details .chips{gap:6px}
+  #details .chip span{padding:7px 10px;font-size:14px}
+  .book-page .panel .hint{font-size:13px;margin:2px 0 0}
+  .book-page #submit{padding:13px 20px}
+}

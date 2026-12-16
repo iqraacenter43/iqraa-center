@@ -28,13 +28,27 @@
       b.append(f(iso, { weekday: 'short' }), n, f(iso, { month: 'short' })); return b;
     }));
     $('times').replaceChildren(...slots.filter(s => key(s) === day).map(s => {
-      const b = button('time', s === slot, () => { slot = s; $('pick-err').hidden = true; draw(); $('times').querySelector('[aria-pressed=true]').focus(); });
+      const b = button('time', s === slot, () => { slot = s; $('pick-err').hidden = true; draw(); $('times').querySelector('[aria-pressed=true]').focus(); next(); });
       b.textContent = f(s, { hour: 'numeric', minute: '2-digit' }); return b;
     }));
-    $('chosen').textContent = slot ? full(slot) : '';
+    $('chosen').textContent = slot ? full(slot) : ''; $('chosen').parentNode.hidden = !slot;
     if (error) $('form-err').textContent = T(error);
     if (done) $('done-when').textContent = full(done.start);
   }
+  // On phones the form is two short screens: the time first, then the details.
+  const phone = matchMedia('(max-width:700px)');
+  function step(n) {
+    document.body.dataset.step = n;
+    if (phone.matches) scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function next() {
+    if (!phone.matches) return;
+    if ((history.state || {}).step !== 2) history.pushState({ step: 2 }, '');
+    step(2); $('details-h').focus({ preventScroll: true });
+  }
+  addEventListener('popstate', () => { if (!done) step((history.state || {}).step === 2 && slot ? 2 : 1); });
+  $('change').addEventListener('click', () => { if ((history.state || {}).step === 2) history.back(); else step(1); });
+  function pickError(k) { $('pick-err').dataset.i18n = k; $('pick-err').textContent = T(k); $('pick-err').hidden = false; }
   function showAsk() {
     form.hidden = true; $('ask').hidden = false;
     $('ask-wa').href = wa('Assalamu alaikum! I would like to book my free Arabic lesson. My time zone is ' + tz + '. Two times that suit me: ');
@@ -68,8 +82,8 @@
     e.preventDefault();
     error = ''; $('form-err').hidden = true; $('ask').hidden = true;
     const bad = Object.keys(valid).filter(id => !check(id));
-    $('pick-err').hidden = !!slot;
-    if (!slot) { $('pick-h').scrollIntoView({ block: 'start' }); $('days').querySelector('button').focus({ preventScroll: true }); return; }
+    $('pick-err').hidden = true;
+    if (!slot) { pickError('bkPickErr'); step(1); $('pick-h').scrollIntoView({ block: 'start' }); $('days').querySelector('button').focus({ preventScroll: true }); return; }
     if (bad.length) { $(bad[0]).focus(); return; }
     const v = Object.fromEntries(new FormData(form)), btn = $('submit');
     btn.disabled = true; btn.textContent = T('bkSending');
@@ -82,12 +96,12 @@
     } catch (x) { d = { error: 'net' }; }
     btn.disabled = false; btn.textContent = T('bkSubmit');
     if (d.ok) return finish(d, v);
-    if (d.error === 'taken') { slots = slots.filter(s => s !== slot); slot = ''; if (!slots.length) return showAsk(); draw(); }
+    if (d.error === 'taken') { slots = slots.filter(s => s !== slot); slot = ''; if (!slots.length) return showAsk(); draw(); if (phone.matches) { step(1); return pickError('bkTaken'); } }
     fail({ taken: 'bkTaken', already: 'bkAlready', fields: 'bkFieldErr' }[d.error] || 'bkFail');
   });
 
   function finish(d, v) {
-    done = d; form.hidden = true; $('done').hidden = false; draw();
+    done = d; step(3); form.hidden = true; $('done').hidden = false; draw();
     const en = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(d.start));
     $('done-wa').href = wa('Assalamu alaikum! I am ' + v.name.trim() + '. I booked my free lesson: ' + en + ' (' + tz + ' time). I want to learn: ' + v.goal + '.');
     $('done-zoom').href = d.zoom;
@@ -97,5 +111,5 @@
     $('done').focus(); $('done').scrollIntoView({ block: 'start' });
   }
   document.addEventListener('iqraa-lang', draw);
-  draw(); load();
+  step(1); draw(); load();
 })();
