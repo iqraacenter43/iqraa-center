@@ -1,3 +1,17 @@
+/* Where the visitor came from: platform name only, kept while the tab is open. */
+(function () {
+  let s = '';
+  try {
+    const q = new URLSearchParams(location.search);
+    s = (q.get('from') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || sessionStorage.getItem('iqraa_from') || '';
+    if (!s) {
+      const m = [[/instagram\./, 'instagram'], [/facebook\.|fb\./, 'facebook'], [/tiktok\./, 'tiktok'], [/youtube\.|youtu\.be/, 'youtube'], [/\/\/(www\.)?(t\.me|telegram\.)|org\.telegram/, 'telegram'], [/google\./, 'google']].find(x => x[0].test(document.referrer));
+      if (m) s = m[1];
+    }
+    if (s) sessionStorage.setItem('iqraa_from', s);
+  } catch (e) {}
+  window.IQRAA_FROM = s || 'direct';
+})();
 (function () {
   const c = window.IQRAA_CONFIG || {};
   const get = (obj, path) => path.split('.').reduce((v, k) => v && v[k], obj);

@@ -146,7 +146,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       top.className = 'top'; h.textContent = NAMES[d]; g.className = 'grid'; c.className = 'link'; c.type = 'button'; c.textContent = 'اقفل اليوم';
       c.setAttribute('aria-label', 'اقفل يوم ' + NAMES[d]);
       c.onclick = function () { plan.hours[d] = []; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', false); }); changed(); };
-      for (var i = 8; i <= 21; i++) (function (i) {
+      for (var i = 0; i <= 23; i++) (function (i) {
         var n = i % 12 || 12, p = i < 12 ? 'ص' : 'م';
         var b = btn('h', plan.hours[d].indexOf(i) >= 0, NAMES[d] + ' ' + n + ' ' + p, function () { var r = toggle(plan.hours[d], i); plan.hours[d].sort(function (a, b) { return a - b; }); return r; });
         b.innerHTML = '<b>' + n + '</b><small>' + p + '</small>'; g.append(b);

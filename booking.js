@@ -4,7 +4,7 @@
   const form = $('booking'); if (!form) return;
   const T = k => (window.IQRAA_DICT || {})[k] || '';
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  const from = new URLSearchParams(location.search).get('from') || 'direct';
+  const from = window.IQRAA_FROM || new URLSearchParams(location.search).get('from') || 'direct';
   let slots = [], day = '', slot = '', done = null, error = '';
 
   const locale = () => { const l = document.documentElement.lang || 'en'; return l === 'ar' ? 'ar-EG-u-nu-latn' : l !== 'en' ? l : /^en/.test(navigator.language) ? navigator.language : 'en-GB'; };
@@ -111,5 +111,12 @@
     $('done').focus(); $('done').scrollIntoView({ block: 'start' });
   }
   document.addEventListener('iqraa-lang', draw);
+  // Counts page opens only (once per tab), no visitor details.
+  try {
+    if (c.bookingApi && !sessionStorage.getItem('iqraa_counted')) {
+      sessionStorage.setItem('iqraa_counted', '1');
+      fetch(c.bookingApi + '?ev=view&src=' + encodeURIComponent(from), { mode: 'no-cors', keepalive: true }).catch(() => {});
+    }
+  } catch (e) {}
   step(1); draw(); load();
 })();
