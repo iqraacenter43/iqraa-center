@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <p class="hint">الساعة الغامقة مفتوحة للحجز، وبتتكرر كل أسبوع. الحصص المحجوزة قبل كده مش بتتلغي لما تقفل ساعتها.</p>
 <div id="week"></div>
 </main>
+<button type="button" class="link" id="copy" style="display:block;margin:20px auto 0">انسخ الرابط السري بتاعي</button>
 <button type="button" class="link" id="leave">اخرج من الجهاز ده</button>
 <div class="bar" id="bar"><p id="error" role="alert" hidden></p><button id="save" type="button" disabled>بيحمّل…</button></div>
 <script src="site-config.js"></script>
@@ -173,6 +174,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       function () { changed(); err('المواعيد متحفظتش. اتأكد من النت ودوس احفظ تاني.'); });
   };
   $('leave').onclick = leave;
+  $('copy').onclick = function () {  // الرابط بيتنسخ على جهاز المعلم بس، وما بيتبعتش لأي مكان
+    navigator.clipboard.writeText(new URL('teacher.html', location.href).href + '#' + key).then(
+      function () { $('copy').textContent = 'اتنسخ. الصقه في لوحة اقرأ، وما تبعتوش لحد'; },
+      function () { $('copy').textContent = 'ما اتنسخش. دوس تاني'; });
+  };
   key = (location.hash.match(/[0-9a-f]{64}/) || [])[0] || store() || '';
   if (location.hash) history.replaceState(null, '', location.pathname);
   if (!key) return leave();
