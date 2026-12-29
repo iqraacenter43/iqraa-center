@@ -20,6 +20,9 @@
   }
   function draw() {
     $('tz').textContent = tz.replace(/_/g, ' ');
+    $('other-wa').href = wa(document.documentElement.lang === 'ar'
+      ? 'السلام عليكم، أريد حجز حصتي المجانية، والمواعيد المعروضة لا تناسبني. منطقتي الزمنية: ' + tz + '. المواعيد التي تناسبني: '
+      : 'Assalamu alaikum! I would like to book my free Arabic lesson, but the times on the page do not suit me. My time zone is ' + tz + '. Times that suit me: ');
     const days = [...new Set(slots.map(key))];
     if (!days.includes(day)) day = days[0] || '';
     $('days').replaceChildren(...days.map(d => {
@@ -60,7 +63,7 @@
       slots = d.slots || [];
     } catch (e) { slots = []; }
     if (!slots.length) return showAsk();
-    $('slots-msg').hidden = true; draw();
+    $('slots-msg').hidden = true; $('other').hidden = false; draw();
   }
   function fail(k) {
     error = k; $('form-err').textContent = T(k); $('form-err').hidden = false;
