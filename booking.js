@@ -7,7 +7,7 @@
   const from = window.IQRAA_FROM || new URLSearchParams(location.search).get('from') || 'direct';
   let slots = [], day = '', slot = '', done = null, error = '';
 
-  const locale = () => { const l = document.documentElement.lang || 'en'; return l === 'ar' ? 'ar-EG-u-nu-latn' : l !== 'en' ? l : /^en/.test(navigator.language) ? navigator.language : 'en-GB'; };
+  const locale = () => { const l = document.documentElement.lang || 'en'; return l === 'ar' ? 'ar-EG-u-nu-latn' : l === 'ur' ? 'ur-PK-u-nu-latn' : l !== 'en' ? l : /^en/.test(navigator.language) ? navigator.language : 'en-GB'; };
   const f = (iso, o) => new Intl.DateTimeFormat(locale(), o).format(new Date(iso));
   const key = iso => new Date(iso).toLocaleDateString('en-CA');
   const full = iso => f(iso, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
@@ -19,6 +19,7 @@
     return b;
   }
   function draw() {
+    document.body.dataset.at = done ? 3 : slot ? 2 : 1;
     $('tz').textContent = tz.replace(/_/g, ' ');
     $('other-wa').href = wa(document.documentElement.lang === 'ar'
       ? 'السلام عليكم، أريد حجز حصتي المجانية، والمواعيد المعروضة لا تناسبني. منطقتي الزمنية: ' + tz + '. المواعيد التي تناسبني: '
@@ -30,9 +31,16 @@
       const n = document.createElement('b'); n.textContent = f(iso, { day: 'numeric' });
       b.append(f(iso, { weekday: 'short' }), n, f(iso, { month: 'short' })); return b;
     }));
-    $('times').replaceChildren(...slots.filter(s => key(s) === day).map(s => {
+    const time = s => {
       const b = button('time', s === slot, () => { slot = s; $('pick-err').hidden = true; draw(); $('times').querySelector('[aria-pressed=true]').focus(); next(); });
       b.textContent = f(s, { hour: 'numeric', minute: '2-digit' }); return b;
+    };
+    // Hours grouped by part of the day, in the visitor's own time.
+    const today = slots.filter(s => key(s) === day), hour = s => new Date(s).getHours();
+    $('times').replaceChildren(...[['dpMorning', 6, 12, 'Morning'], ['dpNoon', 12, 17, 'Afternoon'], ['dpEvening', 17, 24, 'Evening'], ['dpNight', 0, 6, 'Late night']].flatMap(([k, a, b, en]) => {
+      const part = today.filter(s => hour(s) >= a && hour(s) < b); if (!part.length) return [];
+      const g = document.createElement('div'), h = document.createElement('h3'), r = document.createElement('div');
+      g.className = 'day-part'; h.textContent = T(k) || en; r.className = 'chips'; r.append(...part.map(time)); g.append(h, r); return [g];
     }));
     $('chosen').textContent = slot ? full(slot) : ''; $('chosen').parentNode.hidden = !slot;
     if (error) $('form-err').textContent = T(error);
@@ -104,7 +112,7 @@
   });
 
   function finish(d, v) {
-    done = d; step(3); form.hidden = true; $('done').hidden = false; draw();
+    done = d; step(3); form.hidden = true; $('first-lesson').hidden = true; $('done').hidden = false; draw();
     const en = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(d.start));
     $('done-wa').href = wa('Assalamu alaikum! I am ' + v.name.trim() + '. I booked my free lesson: ' + en + ' (' + tz + ' time). I want to learn: ' + v.goal + '.');
     $('done-zoom').href = d.zoom;

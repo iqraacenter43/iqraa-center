@@ -9,8 +9,8 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);line-height:1.6;font-size:18px}
-html[lang=ar] body{font-family:var(--ar);font-size:19px}
-html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{font-family:var(--ar);line-height:1.4}
+html:is([lang=ar],[lang=ur]) body{font-family:var(--ar);font-size:19px}
+html:is([lang=ar],[lang=ur]) h1,html:is([lang=ar],[lang=ur]) h2,html:is([lang=ar],[lang=ur]) h3{font-family:var(--ar);line-height:1.4}
 a{color:inherit}
 img{max-width:100%}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
@@ -63,12 +63,12 @@ nav a.small:hover{color:var(--gold)}
 .facts li{display:flex;align-items:center;gap:10px}
 .facts li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
 @media (prefers-reduced-motion:no-preference){
-  .home .word-ar .l{opacity:0;animation:ink .7s ease-out forwards}
+  .home .word-ar .l{animation:ink .7s ease-out backwards}
   .home .word-ar .l[data-l="1"]{animation-delay:.15s}
   .home .word-ar .l[data-l="2"]{animation-delay:.45s}
   .home .word-ar .l[data-l="3"]{animation-delay:.75s}
   .home .word-ar .l[data-l="4"]{animation-delay:1.05s}
-  @keyframes ink{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+  @keyframes ink{from{color:var(--paper);filter:blur(2px)}to{filter:none}}
 }
 
 /* Learning paths */
@@ -320,7 +320,7 @@ iframe.form-frame{width:100%;height:1500px;border:0;background:#fff;border-radiu
 
 /* Booking on phones: two short screens */
 @media(max-width:700px){
-  .book-page,html[lang=ar] .book-page{font-size:16px;line-height:1.5}
+  .book-page,html:is([lang=ar],[lang=ur]) .book-page{font-size:16px;line-height:1.5}
   .book-page nav{padding:8px 0;flex-wrap:nowrap}
   .book-page .brand{font-size:19px}
   .book-page .brand img{width:34px;height:34px}
@@ -367,3 +367,19 @@ iframe.form-frame{width:100%;height:1500px;border:0;background:#fff;border-radiu
 .legal-links{margin-top:8px}.legal-links .yt-link{display:inline-flex;align-items:center;gap:6px}
 .other{margin-top:18px;padding-top:14px;border-top:1px solid #E6E0D2}.other p{margin:0 0 8px}.other .btn{background:#25D366;color:#0B2B17;padding:12px 20px;font-size:16px}.other .btn:hover{background:#3BE07A}
 .other[hidden]{display:none}
+
+/* Booking: where you are, what will happen, and help */
+.bk-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 18px;padding:0;counter-reset:s}
+.bk-steps li{counter-increment:s;border-top:4px solid var(--line);padding-top:8px;color:var(--mute);font-size:16px;line-height:1.35}
+.bk-steps li::before{content:counter(s) ". "}
+body[data-at="1"] .bk-steps li:first-child,body[data-at="2"] .bk-steps li:nth-child(-n+2),body[data-at="3"] .bk-steps li{border-color:var(--gold);color:var(--ink);font-weight:700}
+.booking .first-lesson{padding:10px 4px 4px}
+.first-lesson ol{margin:0;padding-inline-start:1.3em}
+.first-lesson li{padding:6px 0 6px 6px;line-height:1.5}
+.first-lesson li::marker{color:#8A5F0E;font-weight:700}
+.bk-help{padding:4px;margin:10px 0 30px}
+.bk-help a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 0}
+@media(max-width:700px){.bk-steps{margin:0 0 10px}.bk-steps li{font-size:14px;padding-top:5px}.book-page[data-step="2"] .first-lesson{display:none}}
+
+.day-part{margin:0 0 14px}
+.booking .day-part h3{font-size:16px;margin:0 0 6px;color:var(--mute);font-weight:700}

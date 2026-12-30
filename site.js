@@ -59,36 +59,6 @@
   const intro = document.getElementById('intro-video');
   if (intro && c.introVideo) { intro.dataset.play = c.introVideo; intro.dataset.title = 'Welcome to Iqraa Center'; }
 
-  /* ---------- Video library with topic tabs ---------- */
-  const tabs = document.getElementById('lib-tabs'), panel = document.getElementById('lib-panel');
-  const lib = c.library || [];
-  let current = 0;
-  function card(v, isShort) {
-    return '<button type="button" class="vcard' + (isShort ? ' short' : '') + '" data-play="' + v[0] + '" data-short="' + (isShort ? 1 : 0) + '" data-title="' + esc(v[1]) + '">' +
-      '<span class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v[0] + '/' + (isShort ? 'hqdefault' : 'mqdefault') + '.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + v[0] + '/hqdefault.jpg\'"><span class="play" aria-hidden="true"></span></span>' +
-      '<span class="vtitle" dir="auto">' + esc(v[1]) + '</span></button>';
-  }
-  function showTab(i) {
-    current = i; const g = lib[i]; if (!g || !panel) return;
-    tabs.querySelectorAll('[role=tab]').forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
-    panel.setAttribute('aria-labelledby', 'tab-' + i);
-    let h = '<div class="vgrid">' + (g.long || []).map(v => card(v, false)).join('') + '</div>';
-    if (g.shorts && g.shorts.length) h += '<h3 class="shorts-h">' + esc(T('shortsLabel', 'One-minute Shorts')) + '</h3><div class="srow">' + g.shorts.map(v => card(v, true)).join('') + '</div>';
-    if (g.playlist) h += '<p class="series"><a href="https://www.youtube.com/playlist?list=' + g.playlist + '" target="_blank" rel="noopener noreferrer">' + esc(T('fullSeries', 'Watch the full series on YouTube')) + '</a></p>';
-    panel.innerHTML = h;
-  }
-  if (tabs && lib.length) {
-    tabs.innerHTML = lib.map((g, i) => '<button type="button" role="tab" id="tab-' + i + '" data-i18n="' + g.key + '">' + g.key + '</button>').join('');
-    tabs.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) showTab([...tabs.children].indexOf(t)); });
-    tabs.addEventListener('keydown', e => {
-      const n = lib.length; let k = null;
-      if (e.key === 'ArrowRight') k = document.documentElement.dir === 'rtl' ? current - 1 : current + 1;
-      if (e.key === 'ArrowLeft') k = document.documentElement.dir === 'rtl' ? current + 1 : current - 1;
-      if (k === null) return; k = (k + n) % n; showTab(k); tabs.children[k].focus();
-    });
-    showTab(0);
-    document.addEventListener('iqraa-lang', () => showTab(current));
-  }
   function countdown(url) {
     const b = document.getElementById('auto-banner'); if (!b) return;
     let t = 6; const num = document.getElementById('count'); num.textContent = t; b.hidden = false;
@@ -129,4 +99,11 @@
     }
     btn.target = '_blank'; btn.rel = 'noopener noreferrer';
   });
+})();
+
+/* Booking page: keep the answers given in the path finder */
+(function () {
+  if (!document.getElementById('booking')) return;
+  const p = new URLSearchParams(location.search);
+  ['goal', 'level'].forEach(k => document.querySelectorAll('#booking input[name=' + k + ']').forEach(i => { if (i.value === p.get(k)) i.checked = true; }));
 })();
