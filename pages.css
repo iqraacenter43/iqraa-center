@@ -317,7 +317,7 @@ html:is([lang=ar],[lang=ur]) .door b,html:is([lang=ar],[lang=ur]) .total{font-fa
 /* Icons */
 .hero-facts li::before,.pg .creds li::before{width:21px;height:21px;flex:none;border-radius:0;transform:none;background:var(--gold);-webkit-mask:var(--i) 50%/contain no-repeat;mask:var(--i) 50%/contain no-repeat}
 .pg .creds li{align-items:center}.pg .creds li::before{background:#8A5F0E}
-.hero-facts li:nth-child(1){--i:url(assets/art/i-flag.svg)}.hero-facts li:nth-child(2){--i:url(assets/art/i-gift.svg)}.hero-facts li:nth-child(3){--i:url(assets/art/i-video.svg)}.hero-facts li:nth-child(4){--i:url(assets/art/i-people.svg)}.hero-facts li:nth-child(5){--i:url(assets/art/i-kite.svg)}
+.hero-facts li:nth-child(1){--i:url(assets/art/i-flag.svg)}.hero-facts li:nth-child(2){--i:url(assets/art/i-ear.svg)}.hero-facts li:nth-child(3){--i:url(assets/art/i-gift.svg)}.hero-facts li:nth-child(4){--i:url(assets/art/i-video.svg)}.hero-facts li:nth-child(5){--i:url(assets/art/i-people.svg)}.hero-facts li:nth-child(6){--i:url(assets/art/i-kite.svg)}
 .creds li:nth-child(1){--i:url(assets/art/i-ear.svg)}.creds li:nth-child(2){--i:url(assets/art/i-check.svg)}.creds li:nth-child(3){--i:url(assets/art/i-book.svg)}
 .pg .final h2{margin-inline:auto}
 
@@ -350,3 +350,16 @@ html:is([lang=ar],[lang=ur]) .door b,html:is([lang=ar],[lang=ur]) .total{font-fa
   .photos img:nth-child(1),.photos img:nth-child(3){grid-column:span 3;height:230px}
   .photos img:nth-child(3){order:-1}
 }
+
+/* Arabic taught in Arabic */
+.inar-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
+.inar .creds{margin:0}
+.talk{margin:0;padding:30px 32px 28px;border-radius:var(--sheet);background:var(--night);color:var(--paper);display:grid;gap:14px}
+.talk img{justify-self:center;width:170px;height:170px;border-radius:50%;background:var(--paper);padding:14px}
+.say{display:grid;gap:2px;justify-items:start;max-width:86%}
+.say span{font-size:14px;color:#AEB8CC}
+.say b{font-family:var(--ar);font-size:34px;line-height:1.7;font-weight:400;padding:2px 22px 6px;border-radius:20px;background:#1D3157}
+.say.you{justify-self:end;justify-items:end}
+.say.you b{background:var(--gold);color:var(--night)}
+.talk figcaption{margin-top:8px;font-size:17px;color:#D5DCEA}
+@media(max-width:900px){.inar-grid{grid-template-columns:1fr;gap:36px}.talk{padding:24px 20px}}

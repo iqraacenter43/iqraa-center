@@ -383,3 +383,6 @@ body[data-at="1"] .bk-steps li:first-child,body[data-at="2"] .bk-steps li:nth-ch
 
 .day-part{margin:0 0 14px}
 .booking .day-part h3{font-size:16px;margin:0 0 6px;color:var(--mute);font-weight:700}
+
+/* Arabic taught in Arabic: note on the booking page */
+.page-head .in-ar{border-inline-start:4px solid var(--gold);padding-inline-start:16px;margin:18px 0 0;max-width:44em}
