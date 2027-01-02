@@ -41,13 +41,31 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #save{width:100%;max-width:528px;min-height:50px;border:0;border-radius:26px;background:var(--gold);color:var(--night);font-weight:700;font-size:18px}
 #save:disabled{background:#EDE8DB;color:var(--mute);cursor:default}
 .fail,#error{color:#A32A1E;font-weight:700;margin:0 0 8px}[hidden]{display:none!important}
+.mv{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.mv label{display:grid;gap:4px;font-size:15px}.mv .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mv input,.mv select{font:inherit;width:100%;min-width:0;min-height:46px;border:1px solid #B9BFCA;border-radius:10px;padding:6px 10px;background:#fff;color:inherit}
+.mv .go{min-height:46px;border:0;border-radius:23px;background:var(--gold);color:var(--night);font-weight:700}
+.mv .alt{min-height:46px;border:1px solid #B9BFCA;border-radius:23px;background:#fff}
+.done{background:#D7EFDD;border-color:#B5DDBF}.done a{display:block;min-height:46px;border-radius:23px;background:#25D366;color:#0B2B17;font-weight:700;text-align:center;text-decoration:none;padding:9px 14px;margin-top:8px}
 </style></head><body>
 <header><h1>لوحة مركز اقرأ</h1><p>كل المواعيد بتوقيت مصر</p>
-<div class="tabs" role="group" aria-label="أقسام اللوحة"><button type="button" id="tab-students" aria-pressed="true">الطلاب</button><button type="button" id="tab-hours" aria-pressed="false">مواعيدي</button></div></header>
+<div class="tabs" role="group" aria-label="أقسام اللوحة"><button type="button" id="tab-students" aria-pressed="true">الطلاب</button><button type="button" id="tab-lessons" aria-pressed="false">المشتركين</button><button type="button" id="tab-hours" aria-pressed="false">مواعيدي</button></div></header>
 <main id="students" hidden>
 <div class="counts" id="counts"></div>
 <div class="filters" id="filters" role="group" aria-label="اعرض"></div>
 <div id="list"></div>
+</main>
+<main id="lessons" hidden>
+<section><h2>ضيف حصة لطالب مشترك</h2>
+<form class="mv" id="add" style="border:0;padding:0">
+<label>الطالب<input id="l-name" list="l-names" required maxlength="50" autocomplete="off"><datalist id="l-names"></datalist></label>
+<label>الواتساب بكود البلد<input id="l-phone" inputmode="tel" dir="ltr" autocomplete="off"></label>
+<label>الإيميل، لو عايز التأجيل يوصله عليه<input id="l-email" type="email" dir="ltr" autocomplete="off"></label>
+<div class="two"><label>اليوم<input id="l-date" type="date" required></label><label>الساعة بتوقيت مصر<input id="l-time" type="time" required></label></div>
+<div class="two"><label>المدة<select id="l-min"><option value="60">ساعة</option><option value="30">نص ساعة</option><option value="45">٤٥ دقيقة</option><option value="90">ساعة ونص</option></select></label>
+<label>تتكرر<select id="l-weeks"><option value="1">مرة واحدة</option><option value="4">كل أسبوع، ٤ حصص</option><option value="8">كل أسبوع، ٨ حصص</option></select></label></div>
+<p class="fail" id="l-err" role="alert" hidden></p><button class="go" id="l-go">ضيف الحصة</button></form></section>
+<div id="llist"></div>
 </main>
 <main id="main" hidden>
 <section class="top"><div><h2>الحجز</h2><p class="hint" id="state" style="margin:0"></p></div><button id="pause" type="button"></button></section>
@@ -69,8 +87,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   function call(admin, more, good, bad) {
     fetch(window.IQRAA_CONFIG.bookingApi, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', body: JSON.stringify(Object.assign({ admin: admin, key: key }, more)) })
       .then(function (r) { return r.json(); })
-      .then(function (r) { if (r.ok) return good(r.data); if (r.error === 'key') return leave(); throw new Error(r.error); })
-      .catch(function (e) { console.error(e); bad(); });
+      .then(function (r) { if (r.ok) return good(r.data); if (r.error === 'key') return leave(); var x = new Error(r.error); x.code = r.error; x.info = r.info; throw x; })
+      .catch(function (e) { console.error(e); bad(e); });
   }
   function err(t) { $('error').textContent = t; $('error').hidden = !t; }
   function btn(cls, on, label, click) {
@@ -86,14 +104,77 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     $('state').textContent = plan.paused ? 'واقف، ومفيش مواعيد ظاهرة للطلاب' : 'شغال';
   }
   var MSG = {"ur": ["السلام علیکم {n}! ہم اقرأ سینٹر کی ٹیم ہیں۔ آپ کا مفت سبق بک ہو گیا ہے: {t} (آپ کے مقامی وقت کے مطابق)۔ آپ سب سے پہلے کیا سیکھنا چاہیں گے؟", "السلام علیکم {n}! یاد دہانی: آپ کا مفت عربی سبق {t} پر ہے (آپ کے مقامی وقت کے مطابق)۔ زوم: {z} کیا آپ آ رہے ہیں؟", "السلام علیکم {n}! سبق کے لیے شکریہ۔ آپ اپنے اگلے اسباق یہاں چن سکتے ہیں: {u} کیا آپ کا کوئی سوال ہے؟", "السلام علیکم {n}! مفت سبق میں آپ کی کمی محسوس ہوئی۔ آپ یہاں دوسرا وقت چن سکتے ہیں: {u}"], "en": ["Assalamu alaikum {n}! This is the Iqraa Center team. Your free lesson is booked: {t} (your time). What would you like to learn first?", "Assalamu alaikum {n}! Reminder: your free Arabic lesson is {t} (your time). Zoom: {z} - are you coming?", "Assalamu alaikum {n}! Thank you for the lesson. You can choose your next lessons here: {u} - do you have any questions?", "Assalamu alaikum {n}! We missed you in your free lesson. You can choose another time here: {u}"], "ar": ["السلام عليكم {n}! معك فريق مركز إقرأ. تم حجز حصتك المجانية: {t} بتوقيتك. ما أول شيء تحب أن تتعلمه؟", "السلام عليكم {n}! تذكير بحصتك المجانية: {t} بتوقيتك. رابط Zoom: {z} هل ستحضر؟", "السلام عليكم {n}! شكرًا لك على الحصة. يمكنك اختيار حصصك القادمة من هنا: {u} هل لديك أي سؤال؟", "السلام عليكم {n}! افتقدناك في حصتك المجانية. يمكنك اختيار موعد آخر من هنا: {u}"], "fr": ["Assalamu alaikum {n} ! C’est l’équipe d’Iqraa Center. Votre cours gratuit est réservé : {t} (votre heure). Que voulez-vous apprendre en premier ?", "Assalamu alaikum {n} ! Rappel : votre cours d’arabe gratuit a lieu {t} (votre heure). Zoom : {z} - serez-vous là ?", "Assalamu alaikum {n} ! Merci pour le cours. Vous pouvez choisir vos prochains cours ici : {u} - avez-vous des questions ?", "Assalamu alaikum {n} ! Vous nous avez manqué au cours gratuit. Choisissez un autre horaire ici : {u}"], "de": ["Assalamu alaikum {n}! Hier ist das Team von Iqraa Center. Deine kostenlose Stunde ist gebucht: {t} (deine Zeit). Was möchtest du zuerst lernen?", "Assalamu alaikum {n}! Erinnerung an deine kostenlose Arabischstunde: {t} (deine Zeit). Zoom: {z} - kommst du?", "Assalamu alaikum {n}! Danke für die Stunde. Deine nächsten Stunden kannst du hier wählen: {u} - hast du Fragen?", "Assalamu alaikum {n}! Wir haben dich in der kostenlosen Stunde vermisst. Hier kannst du einen neuen Termin wählen: {u}"], "ru": ["Ассаляму алейкум, {n}! Это команда Iqraa Center. Вы записаны на бесплатный урок: {t} (ваше время). Что вы хотите выучить в первую очередь?", "Ассаляму алейкум, {n}! Напоминаю о бесплатном уроке арабского: {t} (ваше время). Zoom: {z} - вы придёте?", "Ассаляму алейкум, {n}! Спасибо за урок. Выбрать следующие занятия можно здесь: {u} - есть ли у вас вопросы?", "Ассаляму алейкум, {n}! Нам не хватало вас на бесплатном уроке. Выбрать другое время можно здесь: {u}"], "es": ["Assalamu alaikum, {n}. Somos el equipo de Iqraa Center. Tu clase gratis está reservada: {t} (tu hora). ¿Qué te gustaría aprender primero?", "Assalamu alaikum, {n}. Te recuerdo tu clase gratis de árabe: {t} (tu hora). Zoom: {z} - ¿vas a venir?", "Assalamu alaikum, {n}. Gracias por la clase. Puedes elegir tus próximas clases aquí: {u} - ¿tienes alguna pregunta?", "Assalamu alaikum, {n}. Te echamos de menos en tu clase gratis. Puedes elegir otra hora aquí: {u}"], "tr": ["Selamün aleyküm {n}! Biz Iqraa Center ekibiyiz. Ücretsiz dersiniz ayrıldı: {t} (sizin saatinizle). Önce ne öğrenmek istersiniz?", "Selamün aleyküm {n}! Ücretsiz Arapça dersinizi hatırlatırım: {t} (sizin saatinizle). Zoom: {z} - gelecek misiniz?", "Selamün aleyküm {n}! Ders için teşekkürler. Sonraki derslerinizi buradan seçebilirsiniz: {u} - sorunuz var mı?", "Selamün aleyküm {n}! Ücretsiz dersinizde sizi göremedik. Buradan başka bir saat seçebilirsiniz: {u}"], "zh": ["{n}，您好！我们是 Iqraa Center 团队。您的免费课已预约：{t}（您的当地时间）。您最想先学什么？", "{n}，您好！提醒您免费阿拉伯语课的时间：{t}（您的当地时间）。Zoom：{z} 您会来上课吗？", "{n}，您好！谢谢您来上课。您可以在这里选择后续课程：{u} 您有什么问题吗？", "{n}，您好！很遗憾您没能来上免费课。您可以在这里重新选择时间：{u}"], "id": ["Assalamu alaikum {n}! Kami tim Iqraa Center. Kelas gratis Anda sudah dipesan: {t} (waktu Anda). Apa yang ingin Anda pelajari dulu?", "Assalamu alaikum {n}! Pengingat kelas bahasa Arab gratis Anda: {t} (waktu Anda). Zoom: {z} - apakah Anda akan hadir?", "Assalamu alaikum {n}! Terima kasih sudah mengikuti kelas. Anda bisa memilih kelas berikutnya di sini: {u} - ada pertanyaan?", "Assalamu alaikum {n}! Kami menunggu Anda di kelas gratis. Anda bisa memilih waktu lain di sini: {u}"]};
-  var ST = { Booked: 'محجوز', Attended: 'حضر', 'No-show': 'محضرش', Cancelled: 'ملغي', 'Active student': 'طالب مشترك' };
+  var ST = { Booked: 'محجوز', Attended: 'حضر', 'No-show': 'محضرش', Cancelled: 'ملغي', 'Active student': 'طالب مشترك', Postponed: 'مؤجلة' };
   var GOAL = { 'Quran reading': 'قراءة القرآن', 'Daily Arabic': 'عربي للحياة اليومية', 'Letters and writing': 'الحروف والكتابة', 'For my child': 'لطفل', Other: 'غير محدد' };
   var LEVEL = { Yes: 'بيقرا الحروف', 'A little': 'بيقرا شوية', No: 'مش بيقرا الحروف' };
   var LANG = { en: 'إنجليزي', ar: 'عربي', fr: 'فرنسي', de: 'ألماني', ru: 'روسي', es: 'إسباني', tr: 'تركي', zh: 'صيني', id: 'إندونيسي', ur: 'أردو' };
   var FROM = { comment: 'كومنت', whatsapp: 'واتساب', dm: 'رسالة خاصة', tiktok: 'تيك توك', rebook: 'حجز تاني', direct: 'الموقع' };
-  var VIEWS = { next: 'الجاية', due: 'محتاجة رد منك', all: 'الكل' }, view = 'next', people = [], info = {};
+  var VIEWS = { next: 'الجاية', later: 'المؤجلة', due: 'محتاجة رد منك', all: 'الكل' }, view = 'next', people = [], lessons = [], info = {};
   function due(p) { return p.status === 'Booked' && Date.parse(p.start) + 1800000 < Date.now(); }
   function next(p) { return p.status === 'Booked' && !due(p); }
+  function later(p) { return p.status === 'Postponed'; }
+  function why(e) {
+    return { clash: 'عندك حاجة تانية في الميعاد ده في التقويم' + (e && e.info ? ' (' + cairo({ start: e.info }) + ')' : '') + '. اختار ميعاد تاني.', past: 'الميعاد ده فات. اختار ميعاد جاي.',
+      far: 'الميعاد بعيد قوي. اختار ميعاد خلال ٨ أسابيع.', fields: 'راجع الاسم والرقم والإيميل والميعاد.' }[e && e.code] || 'متحفظش. اتأكد من النت وجرّب تاني.';
+  }
+  function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
+  // الميعاد بيتكتب بتوقيت مصر وبيتبعت زي ما هو، والسيستم هو اللي بيحوّله لتوقيت الطالب.
+  function mover(p, kind, box) {
+    var old = box.querySelector('.mv'); if (old) { old.remove(); return; }
+    var w = el('form', 'mv'), two = el('div', 'two'), d = el('input'), t = el('input'), a = el('label', '', 'اليوم الجديد'), b = el('label', '', 'الساعة بتوقيت مصر');
+    d.type = 'date'; d.min = today(); d.required = true; t.type = 'time'; t.required = true; a.append(d); b.append(t); two.append(a, b);
+    var er = el('p', 'fail'), go = el('button', 'go', 'ثبّت الميعاد الجديد'), no = el('button', 'alt', 'لسه ما حددش ميعاد'); er.hidden = true; er.setAttribute('role', 'alert'); no.type = 'button';
+    w.append(two, el('p', 'hint', kind === 'lesson' ? 'الميعاد هيتغيّر في السيستم والتقويم. لو إيميله متسجل هيوصله الميعاد الجديد.' : 'الميعاد القديم هيفضى لغيره، والطالب هيوصله إيميل.'), er, go);
+    if (p.status === 'Booked') w.append(no);
+    function busy(x) { go.disabled = no.disabled = x; }
+    function bad(e) { busy(false); go.textContent = 'ثبّت الميعاد الجديد'; no.textContent = 'لسه ما حددش ميعاد'; er.textContent = why(e); er.hidden = false; }
+    w.onsubmit = function (v) {
+      v.preventDefault(); busy(true); er.hidden = true; go.textContent = 'بيحفظ…';
+      call('move', { kind: kind, id: p.id, when: d.value + 'T' + t.value }, function (r) {
+        people = r.students; lessons = r.lessons; redraw();
+        var q = (kind === 'lesson' ? lessons : people).filter(function (x) { return x.id === r.moved; })[0]; if (q) moved(q, kind);
+      }, bad);
+    };
+    no.onclick = function () {
+      if (no.dataset.sure !== '1') { no.dataset.sure = '1'; no.textContent = 'متأكد إنها مؤجلة؟ دوس تاني'; return; }
+      busy(true); no.textContent = 'بيحفظ…';
+      if (kind === 'lesson') call('lessonStatus', { id: p.id, status: 'Postponed' }, function (r) { lessons = r.lessons; redraw(); }, bad);
+      else call('status', { id: p.id, status: 'Postponed' }, function (r) { people = r; redraw(); }, bad);
+    };
+    box.append(w); d.focus();
+  }
+  function moved(p, kind) {
+    var s = el('section', 'done'), ar = p.lang === 'ar'; s.append(el('b', '', 'الميعاد اتغيّر: ' + p.name + '، ' + cairo(p)));
+    if (p.phone) {
+      var time = new Date(p.start).toLocaleString(ar ? 'ar-EG-u-nu-latn' : 'en', { timeZone: p.tz, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+      var a = el('a', '', 'ابعتله الميعاد الجديد على واتساب'); a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://wa.me/' + p.phone + '?text=' + encodeURIComponent(ar ? 'السلام عليكم ' + p.name + '! الميعاد الجديد لحصتك: ' + time + ' بتوقيتك. رابط زووم: ' + info.zoom
+        : 'Assalamu alaikum ' + p.name + '! Your lesson has a new time: ' + time + ' (your time). Zoom: ' + info.zoom);
+      s.append(a);
+    }
+    $(kind === 'lesson' ? 'llist' : 'list').prepend(s); s.scrollIntoView({ block: 'nearest' });
+  }
+  function redraw() { students(); paid(); }
+  function paid() {
+    $('l-names').replaceChildren.apply($('l-names'), people.filter(function (p) { return p.status === 'Active student' || p.status === 'Attended'; }).concat(lessons)
+      .map(function (p) { return p.name; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (x) { var o = el('option'); o.value = x; return o; }));
+    var list = lessons.slice().sort(function (a, b) { return later(b) - later(a) || Date.parse(a.start) - Date.parse(b.start); });
+    $('llist').replaceChildren.apply($('llist'), list.length ? list.map(function (p) {
+      var s = el('section', 'st'), top = el('div', 'top'), act = el('div', 'act'), name = el('h2'); name.append(el('bdi', '', p.name));
+      top.append(name, el('span', 'tag ' + (later(p) ? 'due' : ''), later(p) ? 'مؤجلة' : 'محجوزة'));
+      s.append(top, el('p', later(p) ? 'meta' : 'when', (later(p) ? 'كانت ' : '') + cairo(p)), el('p', 'meta', p.min + ' دقيقة'));
+      var m = el('button', '', later(p) ? 'حدد ميعاد' : 'أجّل'), x = el('button', '', 'الغي الحصة'); m.type = x.type = 'button';
+      m.onclick = function () { mover(p, 'lesson', s); };
+      x.onclick = function () {
+        if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'متأكد؟ دوس تاني'; return; }
+        m.disabled = x.disabled = true; x.textContent = 'بيحفظ…';
+        call('lessonStatus', { id: p.id, status: 'Cancelled' }, function (r) { lessons = r.lessons; redraw(); }, function (e) { redraw(); $('llist').prepend(el('p', 'fail', why(e))); });
+      };
+      act.append(m, x);
+      if (p.phone) { var a = el('a', '', 'افتح الواتساب'); a.target = '_blank'; a.rel = 'noopener'; a.href = 'https://wa.me/' + p.phone; act.append(a); }
+      s.append(act); return s;
+    }) : [el('p', 'hint', 'مفيش حصص متسجلة للمشتركين لسه. ضيف أول حصة من فوق.')]);
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function cairo(p) { return new Date(p.start).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); }
   function chat(p) {
@@ -102,7 +183,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     var lang = MSG[p.lang] ? p.lang : 'en';
     var time = new Date(p.start).toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : lang === 'ur' ? 'ur-PK-u-nu-latn' : lang, { timeZone: p.tz, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
     var v = { n: p.name, t: time, z: info.zoom, u: info.site + (i === 2 ? 'pay.html' : 'book.html?from=rebook') };
-    var a = el('a', '', p.status === 'Active student' || p.status === 'Cancelled' || due(p) ? 'افتح الواتساب' : label); a.target = '_blank'; a.rel = 'noopener';
+    var a = el('a', '', p.status === 'Active student' || p.status === 'Cancelled' || p.status === 'Postponed' || due(p) ? 'افتح الواتساب' : label); a.target = '_blank'; a.rel = 'noopener';
     a.href = 'https://wa.me/' + p.phone + (a.textContent === label ? '?text=' + encodeURIComponent(MSG[lang][i].replace(/\{(\w)\}/g, function (_, k) { return v[k]; })) : '');
     return a;
   }
@@ -111,20 +192,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     $('counts').replaceChildren.apply($('counts'), [['جاية', n(next)], ['حضروا', n(is('Attended')) + n(is('Active student'))], ['محضروش', n(is('No-show'))], ['مشتركين', n(is('Active student'))]].map(function (x) {
       var d = el('div'); d.append(el('b', '', x[1]), x[0]); return d; }));
     $('filters').replaceChildren.apply($('filters'), Object.keys(VIEWS).map(function (k) {
-      var c = k === 'due' ? n(due) : 0, b = el('button', '', VIEWS[k] + (c ? ' (' + c + ')' : '')); b.type = 'button'; b.setAttribute('aria-pressed', k === view);
+      var c = k === 'due' ? n(due) : k === 'later' ? n(later) : 0, b = el('button', '', VIEWS[k] + (c ? ' (' + c + ')' : '')); b.type = 'button'; b.setAttribute('aria-pressed', k === view);
       b.onclick = function () { view = k; students(); $('filters').querySelector('[aria-pressed=true]').focus(); }; return b; }));
-    var list = people.filter(view === 'next' ? next : view === 'due' ? due : function () { return true; })
+    var list = people.filter(view === 'next' ? next : view === 'due' ? due : view === 'later' ? later : function () { return true; })
       .sort(function (a, b) { return (view === 'next' ? 1 : -1) * (Date.parse(a.start) - Date.parse(b.start)); });
-    $('list').replaceChildren.apply($('list'), list.length ? list.map(card) : [el('p', 'hint', { next: 'مفيش حصص جاية لسه. أول ما طالب يحجز هيظهر هنا.', due: 'كله تمام، مفيش حاجة مستنياك.', all: 'مفيش حجوزات لسه.' }[view])]);
+    $('list').replaceChildren.apply($('list'), list.length ? list.map(card) : [el('p', 'hint', { next: 'مفيش حصص جاية لسه. أول ما طالب يحجز هيظهر هنا.', later: 'مفيش حصص مؤجلة.', due: 'كله تمام، مفيش حاجة مستنياك.', all: 'مفيش حجوزات لسه.' }[view])]);
   }
   function card(p) {
     var s = el('section', 'st'), top = el('div', 'top'), act = el('div', 'act'), name = el('h2'), bdi = el('bdi', '', p.name);
     name.append(bdi);
-    top.append(name, el('span', 'tag ' + (due(p) ? 'due' : { Attended: 'good', 'Active student': 'good', 'No-show': 'bad', Cancelled: 'bad' }[p.status] || ''), due(p) ? 'حضر ولا لأ؟' : ST[p.status]));
-    s.append(top, el('p', 'when', cairo(p)), el('p', 'meta', [GOAL[p.goal] || p.goal, LEVEL[p.level] || p.level].join(' · ')),
+    top.append(name, el('span', 'tag ' + (due(p) ? 'due' : { Attended: 'good', 'Active student': 'good', 'No-show': 'bad', Cancelled: 'bad', Postponed: 'due' }[p.status] || ''), due(p) ? 'حضر ولا لأ؟' : ST[p.status]));
+    s.append(top, el('p', later(p) ? 'meta' : 'when', (later(p) ? 'كانت ' : '') + cairo(p)), el('p', 'meta', [GOAL[p.goal] || p.goal, LEVEL[p.level] || p.level].join(' · ')),
       el('p', 'meta', 'لغته: ' + (LANG[p.lang] || p.lang) + ' · جه من: ' + (FROM[p.from] || p.from)));
     act.append(chat(p));
-    (due(p) ? ['Attended', 'No-show'] : p.status === 'Booked' ? ['Cancelled'] : p.status === 'Attended' ? ['Active student'] : []).forEach(function (x) {
+    if (p.status === 'Booked' || p.status === 'Postponed' || p.status === 'No-show') {
+      var mv = el('button', '', p.status === 'Booked' ? 'أجّل' : 'حدد ميعاد'); mv.type = 'button'; mv.onclick = function () { mover(p, 'free', s); }; act.append(mv);
+    }
+    (due(p) ? ['Attended', 'No-show'] : p.status === 'Booked' || p.status === 'Postponed' ? ['Cancelled'] : p.status === 'Attended' ? ['Active student'] : []).forEach(function (x) {
       var b = el('button', '', { Attended: 'حضر', 'No-show': 'محضرش', Cancelled: 'الغي الحصة', 'Active student': 'دفع واشترك' }[x]); b.type = 'button';
       b.onclick = function () {
         if (x === 'Cancelled' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ دوس تاني'; return; }
@@ -137,10 +221,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     s.append(act); return s;
   }
   function tab(h) {
-    $('main').hidden = !h; $('bar').hidden = !h; $('students').hidden = h;
-    $('tab-hours').setAttribute('aria-pressed', h); $('tab-students').setAttribute('aria-pressed', !h);
+    $('main').hidden = $('bar').hidden = h !== 'hours'; $('students').hidden = h !== 'students'; $('lessons').hidden = h !== 'lessons';
+    ['hours', 'students', 'lessons'].forEach(function (k) { $('tab-' + k).setAttribute('aria-pressed', h === k); });
   }
-  $('tab-hours').onclick = function () { if (plan) tab(true); }; $('tab-students').onclick = function () { if (plan) tab(false); };
+  ['hours', 'students', 'lessons'].forEach(function (k) { $('tab-' + k).onclick = function () { if (plan) tab(k); }; });
+  $('l-name').onchange = function () {
+    var p = lessons.concat(people).filter(function (x) { return x.name === $('l-name').value; }); if (!p.length) return;
+    $('l-phone').value = p[0].phone || ''; $('l-email').value = (p.filter(function (x) { return x.email; })[0] || {}).email || '';
+  };
+  $('add').onsubmit = function (v) {
+    v.preventDefault(); var go = $('l-go'), er = $('l-err'), name = $('l-name').value.trim(), known = people.concat(lessons).filter(function (x) { return x.name === name; })[0];
+    go.disabled = true; go.textContent = 'بيحفظ…'; er.hidden = true;
+    function end() { go.disabled = false; go.textContent = 'ضيف الحصة'; }
+    call('addLesson', { lesson: { name: name, phone: $('l-phone').value, email: $('l-email').value, tz: known ? known.tz : '', when: $('l-date').value + 'T' + $('l-time').value, min: $('l-min').value, weeks: $('l-weeks').value } },
+      function (r) { end(); $('add').reset(); lessons = r.lessons; redraw(); }, function (e) { end(); er.textContent = why(e); er.hidden = false; });
+  };
   function week() {
     $('week').replaceChildren.apply($('week'), [6, 7, 1, 2, 3, 4, 5].map(function (d) {
       var s = document.createElement('section'), top = document.createElement('div'), h = document.createElement('h2'), g = document.createElement('div'), c = document.createElement('button');
@@ -164,7 +259,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       var b = btn('off', plan.off.indexOf(x) >= 0, 'إجازة ' + name + ' ' + date, function () { var r = toggle(plan.off, x); plan.off.sort(); return r; });
       b.append(name, document.createElement('br'), date); return b;
     }));
-    week(); saved = JSON.stringify(plan); changed(); people = r.students; info = r; students(); tab(false);
+    week(); saved = JSON.stringify(plan); changed(); people = r.students; lessons = r.lessons || []; info = r; $('l-date').min = today(); redraw(); tab(/[?&]tab=lessons/.test(location.search) ? 'lessons' : 'students');
   }
   $('pause').onclick = function () { plan.paused = !plan.paused; changed(); };
   $('save').onclick = function () {
